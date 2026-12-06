@@ -1,5 +1,5 @@
 /**
- * Daily Aesthetic Atelier — Neo-Atelier 3D 交互式简历与作品展厅
+ * Daily Aesthetic Atelier — Neo-Atelier 3D Interactive Resume & Portfolio
  * 依赖：three.min.js (CDN + onerror 本地兜底)。若 WebGL 不可用，自动降级为静态版。
  *
  * 三个 3D 场景：
@@ -9,237 +9,34 @@
  * 离屏场景通过 IntersectionObserver 真正停止 requestAnimationFrame 循环以节省性能。
  */
 
-const PORTFOLIO_URL = 'https://dinuhua.app.workbuddy.host/?sharecode=QEYALK4J46';
+const PORTFOLIO_URL = 'https://is.gd/dinuhua';
 
-/* 简历核心数据（严禁改动任何既有文案内容） */
-const defaultResumeData = {
-  zh: {
-    name: '朱肖尚',
-    heroTitle: '艺术科技与商业硕士 · 岭南大学（中国香港）',
-    location: '中国 · 香港',
-    email: 'xiaoshangzhu@ln.hk',
-    heroEyebrow: 'Digital Media · Interactive Design · AIGC',
-    heroHint: '拖动背景旋转 · 滚动探索 ↓',
-    degreeLabel: '学历',
-    locationLabel: '现居',
-    copy: '复制邮箱',
-    copied: '已复制',
-    copyFailed: '复制失败，请手动复制邮箱：',
-    footerTag: 'Digital Creative Portfolio',
-    pdfLabel: '简历 PDF',
-    pdfTitle: '中文简历 PDF',
-    pdfOpen: '新标签页打开',
-    pdfDownload: '下载',
-    pdfClose: '关闭',
-    pdfFile: 'assets/resume-zh.pdf?v=20260929',
-    pdfDownloadName: '朱肖尚简历.pdf',
-    nav: ['关于', '教育', '实习', '校园', '作品', '技能', '联系'],
-    railNav: ['关于', '教育', '实习', '校园', '作品', '技能', '联系'],
-    sectionTitles: {
-      about: '关于我',
-      workspace: '数字创作工作台',
-      education: '教育背景',
-      experience: '实习经历',
-      projects: '校园经历',
-      works: '作品集',
-      cube: 'AIGC 能力立方',
-      skills: '个人技能',
-      contact: '联系我'
-    },
-    availability: '求职中',
-    themeToDark: '切换至展厅暗色模式',
-    themeToLight: '切换至画廊浅色模式',
-    toastThemeDark: '台灯已点亮 · 展厅暗色模式',
-    toastThemeLight: '画廊自然光 · 浅色画廊模式',
-    toastEmailCopied: '已复制邮箱：',
-    focusLensCaption: 'ATB 聚焦视角',
-    focusLensOptions: {
-      all: '全部',
-      'design-tech': '设计与技术',
-      'ops-business': '运营与商业'
-    },
-    particleTooltipOff: '唤醒微光',
-    particleTooltipOn: '收起微光 (ESC)',
-    toastParticleOn: '✦ 发现隐藏光影彩蛋 · 移动鼠标雕塑微光，按住聚拢，点击星核跳转重点',
-    toastParticleOff: '✦ 已回到静谧展厅背景',
-    orbitalTop: '↑ 顶部',
-    orbitalHero: '首页',
-    starCores: [
-      { id: 'about', label: '01 · 岭南 ATB' },
-      { id: 'works', label: '02 · 3D 作品集' },
-      { id: 'cube', label: '03 · AIGC 能力' },
-      { id: 'contact', label: '04 · 联系我' }
-    ],
-    pfOpen: '新标签页打开',
-    pfClose: '关闭',
-    pfRoleLabel: '担任角色',
-    pfOutcomeLabel: '核心亮点',
-    cubeFilterAll: '重置 / 显示全部',
-    cubeFilterPrompt: '点击立方体任意面或下方标签，联动高亮相关技能与作品',
-    cubeFilterActive: '当前聚焦',
-    cubeJumpWorks: '查看联动作品 ↑',
-    cubeJumpSkills: '查看联动技能 ↓',
-    matchedBadge: '能力匹配',
-    cubeMatchSummary: '已聚焦 {face}：匹配 {skills} 项技能、{works} 件作品',
-    workspaceLegend: {
-      monitor: '显示器 → 作品预览',
-      notebook: '简历本 → 简历 PDF',
-      lamp: '台灯 → 明暗切换'
-    },
-    workspaceHint: '点击画面进入 3D 工作台 · 点击显示器/简历本/台灯触发彩蛋',
-    enterWorkspace: '进入 3D 工作台',
-    exitWorkspace: '退出 ✕',
-    immersiveHint: '拖动 360° 环视 · 滚轮缩放 · 点击显示器/简历本/台灯触发彩蛋 · ESC 退出',
-    cubeHint: '点击画面进入 · 拖动旋转 · 点击立方体六面联动筛选技能与作品',
-    enterCube: '进入能力立方',
-    cubeImmersiveHint: '拖动旋转 · 滚轮缩放 · 点击立方体面联动筛选技能与作品 · ESC 退出',
-    comingSoon: '敬请期待',
-    fallbackWorkspace: '数字创作工作台',
-    fallbackCube: 'AIGC 能力立方 · 能力矩阵',
-    deviceLabels: {
-      desk: '数字工作台 · 关于我',
-      monitor: '显示器 · 点击预览作品集',
-      notebook: '简历本 · 点击打开简历 PDF',
-      lamp: '台灯 · 点击切换明暗模式',
-      camera: '影像与媒体 · 实习经历',
-      tablet: '视觉设计 · 校园经历',
-      keyboard: '创意工具 · 个人技能',
-      phone: '互动体验 · 联系我',
-      ai: 'AIGC · 个人技能'
-    },
-    sceneText: {
-      screenWords: ['数字媒体', '互动体验', '视觉设计', 'AIGC', '动效影像', '视觉叙事'],
-      tabletWords: ['视觉', '设计'],
-      cubeFaces: {
-        VISUAL: '视觉',
-        AIGC: 'AIGC',
-        INTERACTIVE: '互动',
-        VIDEO: '影像',
-        MOTION: '动效',
-        DESIGN: '设计'
-      }
-    },
-    summary: '数字媒体艺术背景，正在岭南大学攻读艺术科技与商业硕士。关注 AIGC、互动设计与视觉叙事，习惯用 3D、影像与代码把想法做成可交互的体验。做事条理清晰、目标导向，善于分析并解决问题，注重细节与效率，能高效推动任务完成。',
-    highlights: [
-      'Digital Media / Interactive Design / AIGC',
-      '硕士：艺术科技与商业 · 岭南大学（中国香港）',
-      '本科：数字媒体艺术 · 2026 届',
-      '3D 建模：3ds Max / Blender / C4D',
-      '后期剪辑：Pr / AE / PS / 剪映'
-    ],
-    education: [
-      {
-        degree: '艺术科技与商业理学硕士',
-        school: '岭南大学（中国香港）',
-        period: '2026.09 — 2027.08',
-        note: '在读 · 商学院。主修课程：中西艺术史、艺科融合、设计思维与创新、艺术会计与财务、艺术金融和科技、互动艺术与科技、艺术与科技：从人工智能到 NFT 等'
-      },
-      {
-        degree: '数字媒体艺术（本科）',
-        school: '江西服装学院',
-        period: '2022.09 — 2026.07',
-        note: '主修课程：交互设计、动态绘本设计、影视后期制作、虚拟现实、数字图像处理与建模等'
-      }
-    ],
-    experience: [
-      {
-        role: '后期制作实习生',
-        company: '佛山市南海人力资源服务产业园',
-        period: '2023.07 — 2023.09',
-        details: [
-          '负责产业园公众号与视频号的日常运作及后期制作。',
-          '参与企业推广海报设计。',
-          '参加广东多场 HR 专场对接会。'
-        ]
-      },
-      {
-        role: '媒体运营实习生',
-        company: '佛山市美创研设计研究有限公司',
-        period: '2025.07 — 2025.09',
-        details: [
-          '负责企业视频号、抖音账号的宣传与推广运营。',
-          '参与企业推广海报设计。'
-        ]
-      },
-      {
-        role: '生活频道实习生',
-        company: '广东省河源广播电视台',
-        period: '2026.03 — 2026.05',
-        details: [
-          '负责电视台节目剪辑与 AI 视频生成工作。',
-          '协助完成台内节目视频的剪辑与整理。'
-        ]
-      }
-    ],
-    projects: [
-      {
-        name: '社团活动 · 江西服装学院',
-        description: '2022.09 — 2026.06｜积极参与社团各项活动，与其他同学共同策划各类学生活动；参与社团推广海报设计；完成社团其余工作任务，成功举办“社团志愿活动”等多次活动。'
-      }
-    ],
-    skills: [
-      '粤语（日常交流）', '普通话二级乙', '雅思作文 6.0',
-      'Word / Excel / PPT', 'C1 驾照', '3ds Max',
-      'Blender', 'C4D', 'Premiere Pro',
-      'After Effects', 'Photoshop', '剪映'
-    ],
-    links: [
-      { label: '邮箱', value: 'xiaoshangzhu@ln.hk', href: 'mailto:xiaoshangzhu@ln.hk' },
-      { label: '电话', value: '13925453279', href: 'tel:13925453279' },
-      { label: '现居住地', value: '中国香港', href: null },
-      { label: '毕业院校', value: '江西服装学院', href: null },
-      { label: '出生年月', value: '2004 年 08 月', href: null },
-      { label: '民族', value: '汉族', href: null },
-      { label: '简历 PDF', value: '点击在页面内预览中文简历', href: 'assets/resume-zh.pdf', pdf: true }
-    ],
-    works: {
-      enter: '进入作品 →',
-      items: [
-        {
-          id: 'dinuhua',
-          tag: '交互叙事 · 毕业设计',
-          title: '帝女花',
-          desc: '情景式互动叙事游戏：玩家以抉择推动粤剧《帝女花》剧情走向，融合分支叙事、影像演出与 AI 生成的视听语言。',
-          cover: '❀',
-          modalTitle: '帝女花 · 互动叙事作品集',
-          url: 'https://dinuhua.app.workbuddy.host/?sharecode=QEYALK4J46'
-        },
-        {
-          id: 'milkfrog',
-          tag: '互动 SVG · 个人小作品',
-          title: '牛奶蛙破風日記',
-          desc: '纯手写 SVG + 原生 JavaScript 的互动骑行小场景：一只大肚奶蛙踩著「破風號」前進，可切换晴／雨／夜三种天气，并用冲刺、喂蚊、呱呱喇叭、翘孤轮等按钮触发实时动画，顶部还配了会跳动的骑行码表。',
-          cover: '🐸',
-          modalTitle: '牛奶蛙破風日記 · 互动 SVG 小场景',
-          url: 'works/milk-frog-bike.html'
-        },
-        {
-          id: 'tripcraft',
-          tag: '智慧旅游 · 互动地图轻应用',
-          title: '行策 · 智旅攻略',
-          desc: '覆盖中国内地 28 座热门旅游城市与港澳地区的旅行攻略规划轻应用：支持单城深度与多城跨城联游编排、高德/OSM 互动路线巡航地图、预算拆解、繁简英三语实时切换、专属网址分享与旅人邮戳护照彩蛋。',
-          cover: '🧭',
-          modalTitle: '行策 · 智旅攻略 · 中国旅游路线规划',
-          url: 'https://xingce-tripcraft.netlify.app'
-        },
-        {
-          id: 'lingnan-nova',
-          tag: 'Three.js 3D · 建筑可视化 / 潜行玩法',
-          title: '岭南广场 LINGNAN PLAZA · 3D 商业地标与潜行场景',
-          desc: '基于 Vite + Three.js 打造的佛山岭南广场 3D 交互式商业综合体：融合自由漫游与 5 关跨楼层潜行逃脱双模式，包含 B1–L4 五层挑空中庭、物理玻璃幕墙、交叉扶梯与观光电梯、实时行人流与奢尚灯箱、巡逻保安 AI、CCTV／激光安防与主机骇入、楼层雷达、三档难度、日间／黄昏蓝调光照、「圣诞主题／平日商业」一键切换及繁简英三语支持。',
-          cover: '🏙️',
-          modalTitle: '岭南广场 LINGNAN PLAZA · 3D 建筑可视化与潜行逃脱',
-          url: 'works/lingnan-station-nova/index.html?v=20261206'
-        }
-      ]
-    }
-  },
+const PDF_FILES = {
   en: {
-    name: 'Zhu Xiaoshang',
-    heroTitle: 'M.Sc. in Arts Technology and Business · Lingnan University, Hong Kong, China',
-    location: 'Hong Kong, China',
-    email: 'xiaoshangzhu@ln.hk',
-    heroEyebrow: 'DIGITAL MEDIA · INTERACTIVE DESIGN · AIGC',
+    path: './ZHU_Xiaoshang_CV_English.pdf',
+    downloadName: 'ZHU_Xiaoshang_CV_English.pdf',
+    shortLabel: 'EN'
+  },
+  tc: {
+    path: './朱肖尚_簡歷_香港繁體版.pdf',
+    downloadName: '朱肖尚_簡歷_香港繁體版.pdf',
+    shortLabel: '繁'
+  },
+  sc: {
+    path: './朱肖尚_简历_简体中文版.pdf',
+    downloadName: '朱肖尚_简历_简体中文版.pdf',
+    shortLabel: '簡'
+  }
+};
+
+/* 简历核心数据（EN 默认 + 繁 / 簡三语同步） */
+const defaultResumeData = {
+  en: {
+    name: 'ZHU Xiaoshang',
+    heroTitle: 'M.A. in Arts, Technology and Business (ATB) · Lingnan University, Hong Kong',
+    location: 'Hong Kong',
+    email: 'ririfaoudou@gmail.com',
+    heroEyebrow: 'Target Role · Digital Content, Social Media Operations & Creative Design (Internship)',
     heroHint: 'Drag the background to rotate · Scroll to explore ↓',
     degreeLabel: 'Degree',
     locationLabel: 'Based in',
@@ -248,36 +45,49 @@ const defaultResumeData = {
     copyFailed: 'Copy failed. Please copy the email manually: ',
     footerTag: 'Digital Creative Portfolio',
     pdfLabel: 'Resume PDF',
-    pdfTitle: 'English Resume PDF',
+    pdfTitle: 'Resume PDF (English)',
     pdfOpen: 'Open in new tab',
     pdfDownload: 'Download',
     pdfClose: 'Close',
-    pdfFile: 'assets/resume-en.pdf?v=20260929',
-    pdfDownloadName: 'Zhu_Xiaoshang_Resume_EN.pdf',
-    nav: ['About', 'Education', 'Internships', 'Campus', 'Works', 'Skills', 'Contact'],
-    railNav: ['ABOUT', 'EDUCATION', 'INTERNSHIPS', 'CAMPUS', 'WORKS', 'SKILLS', 'CONTACT'],
+    pdfPreviewLabel: 'Preview:',
+    pdfQuickLabel: 'Quick Download:',
+    pdfFile: PDF_FILES.en.path,
+    pdfDownloadName: PDF_FILES.en.downloadName,
+    nav: ['About', 'Education', 'Experience', 'Campus', 'Works', 'Skills', 'Contact'],
+    railNav: ['ABOUT', 'EDUCATION', 'EXPERIENCE', 'CAMPUS', 'WORKS', 'SKILLS', 'CONTACT'],
+    sectionIndices: {
+      about: '01 / ABOUT',
+      workspace: '02 / WORKBENCH',
+      education: '03 / EDUCATION',
+      experience: '04 / EXPERIENCE',
+      projects: '05 / CAMPUS',
+      works: '06 / SELECTED WORKS',
+      cube: '07 / AIGC CUBE',
+      skills: '08 / SKILLS',
+      contact: '09 / CONTACT'
+    },
     sectionTitles: {
       about: 'About Me',
-      workspace: 'Digital Creative Workspace',
+      workspace: 'Digital Creative Workbench',
       education: 'Education',
-      experience: 'Internships',
+      experience: 'Internship Experience',
       projects: 'Campus Experience',
-      works: 'Featured Works',
+      works: 'Selected Works',
       cube: 'AIGC Cube',
-      skills: 'Skills',
-      contact: 'Contact Me'
+      skills: 'Skills & Languages',
+      contact: 'Contact'
     },
-    availability: 'Open to Work',
+    availability: 'Open to HK Internships',
     themeToDark: 'Switch to Dark Exhibition Mode',
     themeToLight: 'Switch to Light Gallery Mode',
     toastThemeDark: 'Desk Lamp On · Dark Exhibition Mode',
     toastThemeLight: 'Gallery Daylight · Light Gallery Mode',
     toastEmailCopied: 'Email copied: ',
-    focusLensCaption: 'ATB Focus Lens',
+    focusLensCaption: 'ATB Focus Perspective',
     focusLensOptions: {
       all: 'All',
       'design-tech': 'Design & Tech',
-      'ops-business': 'Ops & Business'
+      'ops-business': 'Operations'
     },
     particleTooltipOff: 'Awaken Particles',
     particleTooltipOn: 'Exit Atelier (ESC)',
@@ -287,7 +97,7 @@ const defaultResumeData = {
     orbitalHero: 'TOP',
     starCores: [
       { id: 'about', label: '01 · Lingnan ATB' },
-      { id: 'works', label: '02 · 3D Works' },
+      { id: 'works', label: '02 · Selected Works' },
       { id: 'cube', label: '03 · AIGC Cube' },
       { id: 'contact', label: '04 · Contact' }
     ],
@@ -307,18 +117,18 @@ const defaultResumeData = {
       notebook: 'Notebook → Resume PDF',
       lamp: 'Desk Lamp → Light / Dark'
     },
-    workspaceHint: 'Click to enter 3D workspace · click Monitor / Notebook / Lamp for shortcuts',
-    enterWorkspace: 'Enter 3D Workspace',
+    workspaceHint: 'Click to enter 3D workbench · click Monitor / Notebook / Lamp for shortcuts',
+    enterWorkspace: 'Enter 3D Workbench',
     exitWorkspace: 'Exit ✕',
     immersiveHint: 'Drag for 360° view · scroll to zoom · click Monitor / Notebook / Lamp · ESC to exit',
     cubeHint: 'Click to enter · drag to rotate · click a face to highlight linked skills & works',
     enterCube: 'Enter AIGC Cube',
     cubeImmersiveHint: 'Drag for 360° view · scroll to zoom · click a face to filter skills & works · ESC to exit',
     comingSoon: 'COMING SOON',
-    fallbackWorkspace: 'Digital Creative Workspace',
+    fallbackWorkspace: 'Digital Creative Workbench',
     fallbackCube: 'AIGC Cube · Capability Matrix',
     deviceLabels: {
-      desk: 'DIGITAL WORKSPACE · ABOUT',
+      desk: 'DIGITAL WORKBENCH · ABOUT',
       monitor: 'MONITOR · OPEN PORTFOLIO',
       notebook: 'NOTEBOOK · OPEN RESUME PDF',
       lamp: 'DESK LAMP · TOGGLE THEME',
@@ -340,117 +150,744 @@ const defaultResumeData = {
         DESIGN: 'DESIGN'
       }
     },
-    summary: 'Digital media art background, now pursuing an M.Sc. in Arts Technology and Business at Lingnan University. I care about AIGC, interactive design and visual storytelling, and I like turning ideas into interactive experiences with 3D, video and code. I work in an organized, goal-oriented way, am good at analysing and solving problems, and focus on detail and efficiency so tasks move forward fast.',
+    summaryList: [
+      'Postgraduate student in **Arts, Technology and Business (ATB)** at Lingnan University with a B.A. in Digital Media Art, bridging creative visual design, interactive web technology, and commercial operations.',
+      'Experienced across 3 media operations and video post-production internships (WeChat, Channels, Douyin), with end-to-end project delivery spanning a **Three.js interactive web game** and an **AI short drama**.',
+      'Trilingual in Cantonese, Mandarin, and English; culturally fluent in both Hong Kong and Mainland China digital ecosystems, adaptable to fast-paced creative environments.'
+    ],
     highlights: [
-      'Digital Media / Interactive Design / AIGC',
-      'M.Sc. Arts Technology and Business · Lingnan University (in progress)',
-      'B.A. Digital Media Art · Class of 2026',
-      '3D modeling: 3ds Max / Blender / C4D',
-      'Post-production: Pr / AE / PS / CapCut'
+      'Lingnan University · M.A. ATB',
+      'B.A. Digital Media Art',
+      'Three.js & Interactive Web',
+      'AI Short Drama & AIGC Workflow',
+      'Cantonese · Mandarin · English'
     ],
     education: [
       {
-        degree: 'M.Sc. in Arts Technology and Business',
-        school: 'Lingnan University, Hong Kong, China',
-        period: '2026.09 — 2027.08',
-        note: 'In progress · School of Business. Core courses: Chinese & Western Art History, Art-Tech Integration, Design Thinking & Innovation, Accounting & Finance for Arts, Art Finance & Technology, Interactive Art & Technology, Art & Technology: from AI to NFT, and more'
+        degree: 'Master of Arts in Arts, Technology and Business (ATB)',
+        school: 'Lingnan University, Hong Kong',
+        period: 'Sep 2026 – Present',
+        note: 'Interdisciplinary curriculum integrating creative technology, digital content innovation, and business management.'
       },
       {
-        degree: 'B.A. Digital Media Art',
+        degree: 'B.A. in Digital Media Art',
         school: 'Jiangxi Institute of Fashion Technology',
-        period: '2022.09 — 2026.07',
-        note: 'Core courses: Interaction Design, Motion Picture Book Design, Film & TV Post-Production, Virtual Reality, Digital Image Processing & Modeling, and more'
+        period: 'Sep 2022 – Jul 2026',
+        note: 'Coursework: Interaction Design, Motion Picture-Book Design, Video Post-production, Virtual Reality, Digital Image Processing & 3D Modelling.'
       }
     ],
     experience: [
       {
-        role: 'Post-Production Intern',
-        company: 'Foshan Nanhai Human Resources Service Industrial Park',
-        period: '2023.07 — 2023.09',
-        details: [
-          'Handled the daily operation and post-production of the park’s WeChat Official Account and video channel.',
-          'Contributed to corporate promotional poster design.',
-          'Attended multiple HR matchmaking events across Guangdong.'
-        ]
-      },
-      {
-        role: 'Media Operations Intern',
-        company: 'Foshan Meichuangyan Design & Research Co., Ltd.',
-        period: '2025.07 — 2025.09',
-        details: [
-          'Ran promotion and content operations for the company’s video channel and Douyin account.',
-          'Contributed to corporate promotional poster design.'
-        ]
-      },
-      {
         role: 'Lifestyle Channel Intern',
-        company: 'Heyuan Radio and Television Station, Guangdong',
-        period: '2026.03 — 2026.05',
+        company: 'Heyuan Radio & Television Station, Guangdong',
+        period: 'Mar 2026 – May 2026',
         details: [
-          'Handled programme editing and AI video generation for the station.',
-          'Assisted with editing and organising programme footage.'
+          'Edited broadcast television programme segments and produced AI-generated video assets to support channel content production and visual enhancement.'
+        ]
+      },
+      {
+        role: 'Social Media Operations Intern',
+        company: 'Foshan Meichuangyan Design Research Co., Ltd.',
+        period: 'Jul 2025 – Sep 2025',
+        details: [
+          'Managed content planning and promotional operations for corporate WeChat Channels and Douyin accounts; designed visual posters for brand campaigns.'
+        ]
+      },
+      {
+        role: 'Video Post-production & Operations Intern',
+        company: 'Foshan Nanhai HR Services Industrial Park',
+        period: 'Jul 2023 – Sep 2023',
+        details: [
+          'Executed daily content operations, video post-production, and promotional poster design for the park’s official WeChat Account and Channels; supported multiple regional HR networking events across Guangdong, facilitating on-site coordination between corporate clients and candidates.'
         ]
       }
     ],
     projects: [
       {
-        name: 'Student Club Activities · Jiangxi Institute of Fashion Technology',
-        description: '2022.09 — 2026.06 | Actively took part in club activities and co-planned various student events with fellow students; contributed to club promotional poster design; completed other club duties and helped host multiple successful events such as the “Club Volunteer Activity”.'
+        name: 'University Student Society — Event Planner & Visual Designer',
+        description: 'Sep 2022 – Jun 2026 | Planned and executed multiple campus and community volunteer initiatives; designed promotional posters and visual materials to drive student participation.'
       }
     ],
-    skills: [
-      'Cantonese (daily conversation)', 'Mandarin Level 2-B', 'IELTS Writing 6.0',
-      'Word / Excel / PowerPoint', 'Driving Licence (C1)', '3ds Max',
-      'Blender', 'C4D', 'Premiere Pro',
-      'After Effects', 'Photoshop', 'CapCut'
+    skillCategories: [
+      {
+        title: 'AI & Creative Tech',
+        items: [
+          { index: 0, label: 'ChatGPT (Copywriting & Ideation)' },
+          { index: 1, label: 'Gemini (AI Video & Workflow)' },
+          { index: 2, label: 'Three.js (Web 3D Effects)' }
+        ]
+      },
+      {
+        title: 'Design & Post-production',
+        items: [
+          { index: 3, label: 'Adobe Photoshop' },
+          { index: 4, label: 'Premiere Pro' },
+          { index: 5, label: 'After Effects' },
+          { index: 6, label: 'CapCut' },
+          { index: 7, label: '3ds Max' },
+          { index: 8, label: 'Blender' },
+          { index: 9, label: 'Cinema 4D' }
+        ]
+      },
+      {
+        title: 'Productivity',
+        items: [
+          { index: 10, label: 'Microsoft Word / Excel / PowerPoint' }
+        ]
+      },
+      {
+        title: 'Languages',
+        items: [
+          { index: 11, label: 'Cantonese (Fluent)' },
+          { index: 12, label: 'Mandarin (Native)' },
+          { index: 13, label: 'English (Working Proficiency)' }
+        ]
+      }
     ],
     links: [
-      { label: 'Email', value: 'xiaoshangzhu@ln.hk', href: 'mailto:xiaoshangzhu@ln.hk' },
-      { label: 'Phone', value: '13925453279', href: 'tel:13925453279' },
-      { label: 'Based in', value: 'Hong Kong, China', href: null },
-      { label: 'University', value: 'Jiangxi Institute of Fashion Technology (B.A.) / Lingnan University, Hong Kong, China (M.Sc.)', href: null },
-      { label: 'Date of Birth', value: 'Aug 2004', href: null },
-      { label: 'Ethnicity', value: 'Han', href: null },
-      { label: 'Resume PDF', value: 'Preview the English resume in this page', href: 'assets/resume-en.pdf', pdf: true }
+      { label: 'Email', value: 'ririfaoudou@gmail.com', href: 'mailto:ririfaoudou@gmail.com' },
+      { label: 'Phone', value: '+852 5221 7712', href: 'tel:+85252217712' },
+      { label: 'Portfolio', value: 'faoudou1.github.io/cv', href: 'https://faoudou1.github.io/cv/' },
+      { label: 'Based in', value: 'Hong Kong', href: null },
+      { label: 'Education', value: 'Lingnan University (M.A. ATB) · Jiangxi Institute of Fashion Technology (B.A.)', href: null },
+      { label: 'Resume PDF', value: 'Preview or download tri-lingual CVs', href: PDF_FILES.en.path, pdf: true }
     ],
     works: {
-      enter: 'Enter work →',
+      enter: 'Launch Demo →',
+      viewDetails: 'Project Brief →',
       items: [
         {
           id: 'dinuhua',
-          tag: 'Interactive Narrative · Capstone',
-          title: 'The Flower Princess',
-          desc: 'A branching interactive narrative game built on the Cantonese opera "The Flower Princess": your choices steer the story, blending narrative design, cinematic staging and AI-generated audiovisuals.',
+          tag: 'Interactive Narrative Web Game · 2026',
+          title: 'The Flower Princess (Dai Nui Fa)',
+          desc: 'Role: Designer & Developer. Reimagined the iconic Cantonese opera classic Dai Nui Fa into a web-based interactive narrative game featuring chapter selection, branching storylines, and multiple endings. Integrated animated motion sequences, audio design, and Three.js 3D visual effects to deliver an immersive cultural-tech experience.',
           cover: '❀',
-          modalTitle: 'The Flower Princess · Interactive Narrative',
-          url: 'https://dinuhua.app.workbuddy.host/?sharecode=QEYALK4J46'
+          modalTitle: 'The Flower Princess (Dai Nui Fa) · Interactive Narrative Game',
+          url: 'https://is.gd/dinuhua'
         },
         {
-          id: 'milkfrog',
-          tag: 'Interactive SVG · Side Project',
-          title: 'Milk Frog Road Cycling',
-          desc: 'A hand-coded SVG + vanilla JavaScript cycling vignette: a chubby milk frog rides the "Breakwind" road bike. Switch between sunny, rainy and night weather, and trigger sprint, bug-feeding, croak-horn and wheelie animations — all wired to a live cycling computer at the top.',
-          cover: '🐸',
-          modalTitle: 'Milk Frog Road Cycling · Interactive SVG Scene',
-          url: 'works/milk-frog-bike.html'
-        },
-        {
-          id: 'tripcraft',
-          tag: 'Smart Travel · Interactive Map App',
-          title: 'TripCraft · China Guide',
-          desc: 'An interactive travel itinerary planner covering 28 top cities across Mainland China, Hong Kong & Macau: supports single- and multi-city loops, Amap/OSM route-tour maps, budget breakdown, Traditional/Simplified Chinese & English switching, shareable trip URLs, and a stamp passport with hidden Easter eggs.',
-          cover: '🧭',
-          modalTitle: 'TripCraft · China Travel Itinerary Planner',
-          url: 'https://xingce-tripcraft.netlify.app'
+          id: 'ai-drama',
+          tag: 'AI Short Drama · 2025 – 2026',
+          title: 'My Backdoor Leads to Heaven',
+          desc: 'Role: AI Content Creator (Team Project). Collaborated within a creative team to produce and launch an AI-generated short drama on the Hongguo Short Drama platform. Leveraged ChatGPT and Gemini for script ideation, storyboarding, and AI video generation workflows, contributing to video editing and post-production.',
+          cover: '🎬',
+          modalTitle: 'My Backdoor Leads to Heaven · AI Short Drama',
+          url: null,
+          showcase: {
+            kicker: 'AI Short Drama · Launched on Hongguo Short Drama',
+            cards: [
+              { label: 'Role', value: 'AI Content Creator (Team Project)' },
+              { label: 'Timeline', value: '2025 – 2026' },
+              { label: 'Distribution', value: 'Hongguo Short Drama Platform (红果短剧)' },
+              { label: 'AI & Post Stack', value: 'ChatGPT · Gemini · AI Video Workflow · Editing & Post-production' }
+            ],
+            points: [
+              'Collaborated within a creative production team to deliver and launch the series on the Hongguo Short Drama platform.',
+              'Applied ChatGPT and Gemini for script ideation, narrative pacing, storyboarding, and AI video generation prompts.',
+              'Contributed hands-on video editing and post-production polish to unify visual style and audiovisual rhythm.'
+            ]
+          }
         },
         {
           id: 'lingnan-nova',
           tag: 'Three.js 3D · ArchViz & Stealth',
           title: 'LINGNAN PLAZA · 3D Landmark & Stealth',
-          desc: 'An interactive 3D commercial complex of Foshan Lingnan Plaza built with Vite + Three.js, combining Free-Cam architectural exploration with a 5-level multi-floor stealth & escape mode: B1–L4 atrium, physical glass facade, escalators & scenic elevators, patrolling guard AI, CCTV/laser security & terminal hacking, floor radar, 3 difficulty tiers, Daylight/Blue-Hour lighting, Christmas/Everyday themes, and trilingual UI.',
+          desc: 'Interactive 3D commercial landmark visualization built with Vite + Three.js, combining Free-Cam exploration with a 5-level multi-floor stealth mode: physical glass facade, escalators, patrolling guard AI, security hacking, Daylight/Blue-Hour lighting, and trilingual UI.',
           cover: '🏙️',
           modalTitle: 'LINGNAN PLAZA · 3D Architectural Visualization & Stealth',
           url: 'works/lingnan-station-nova/index.html?v=20261206'
+        },
+        {
+          id: 'tripcraft',
+          tag: 'Smart Travel · Interactive Map App',
+          title: 'TripCraft · China Guide',
+          desc: 'Interactive travel itinerary planner covering 28 Mainland China cities plus Hong Kong & Macau, featuring multi-city routing, Amap/OSM route maps, budget breakdown, and Traditional/Simplified Chinese & English UI switching.',
+          cover: '🧭',
+          modalTitle: 'TripCraft · China Travel Itinerary Planner',
+          url: 'https://xingce-tripcraft.netlify.app'
+        },
+        {
+          id: 'milkfrog',
+          tag: 'Interactive SVG · Side Project',
+          title: 'Milk Frog Road Cycling',
+          desc: 'Hand-coded SVG + vanilla JavaScript cycling scene with sunny, rainy, and night weather toggles, interactive sprint/horn/wheelie triggers, and a live cycling telemetry computer.',
+          cover: '🐸',
+          modalTitle: 'Milk Frog Road Cycling · Interactive SVG Scene',
+          url: 'works/milk-frog-bike.html'
+        }
+      ]
+    }
+  },
+  tc: {
+    name: '朱肖尚',
+    heroTitle: '藝術科技與商業（ATB）碩士 · 香港嶺南大學',
+    location: '中國 · 香港',
+    email: 'ririfaoudou@gmail.com',
+    heroEyebrow: '求職意向 · 香港實習｜數碼內容製作／社交媒體營運／創意及視覺設計',
+    heroHint: '拖曳背景旋轉 · 滾動探索 ↓',
+    degreeLabel: '學歷',
+    locationLabel: '現居',
+    copy: '複製電郵',
+    copied: '已複製',
+    copyFailed: '複製失敗，請手動複製電郵：',
+    footerTag: 'Digital Creative Portfolio',
+    pdfLabel: '簡歷 PDF',
+    pdfTitle: '簡歷 PDF（香港繁體版）',
+    pdfOpen: '新分頁開啟',
+    pdfDownload: '下載',
+    pdfClose: '關閉',
+    pdfPreviewLabel: '預覽版本：',
+    pdfQuickLabel: '快速下載：',
+    pdfFile: PDF_FILES.tc.path,
+    pdfDownloadName: PDF_FILES.tc.downloadName,
+    nav: ['關於', '教育', '實習', '校園', '作品', '技能', '聯絡'],
+    railNav: ['關於', '教育', '實習', '校園', '作品', '技能', '聯絡'],
+    sectionIndices: {
+      about: '01 / 個人簡介',
+      workspace: '02 / 創作工作台',
+      education: '03 / 教育背景',
+      experience: '04 / 實習經歷',
+      projects: '05 / 校園經歷',
+      works: '06 / 精選作品',
+      cube: '07 / AIGC 能力立方',
+      skills: '08 / 專業技能',
+      contact: '09 / 聯絡方式'
+    },
+    sectionTitles: {
+      about: '關於我',
+      workspace: '數碼創作工作台',
+      education: '教育背景',
+      experience: '實習經歷',
+      projects: '校園經歷',
+      works: '精選作品',
+      cube: 'AIGC 能力立方',
+      skills: '專業技能與語言',
+      contact: '聯絡方式'
+    },
+    availability: '求職中 · 香港實習',
+    themeToDark: '切換至展廳暗色模式',
+    themeToLight: '切換至畫廊淺色模式',
+    toastThemeDark: '檯燈已點亮 · 展廳暗色模式',
+    toastThemeLight: '畫廊自然光 · 淺色畫廊模式',
+    toastEmailCopied: '已複製電郵：',
+    focusLensCaption: 'ATB 聚焦視角',
+    focusLensOptions: {
+      all: '全部',
+      'design-tech': '設計與技術',
+      'ops-business': '營運與商業'
+    },
+    particleTooltipOff: '喚醒微光',
+    particleTooltipOn: '收起微光 (ESC)',
+    toastParticleOn: '✦ 發現隱藏光影彩蛋 · 移動滑鼠雕塑微光，按住聚攏，點擊星核跳轉重點',
+    toastParticleOff: '✦ 已回到靜謐展廳背景',
+    orbitalTop: '↑ 頂部',
+    orbitalHero: '首頁',
+    starCores: [
+      { id: 'about', label: '01 · 嶺南 ATB' },
+      { id: 'works', label: '02 · 精選作品' },
+      { id: 'cube', label: '03 · AIGC 能力' },
+      { id: 'contact', label: '04 · 聯絡方式' }
+    ],
+    pfOpen: '新分頁開啟',
+    pfClose: '關閉',
+    pfRoleLabel: '擔任角色',
+    pfOutcomeLabel: '核心亮點',
+    cubeFilterAll: '重設 / 顯示全部',
+    cubeFilterPrompt: '點擊立方體任意面或下方標籤，聯動高亮相關技能與作品',
+    cubeFilterActive: '目前聚焦',
+    cubeJumpWorks: '查看聯動作品 ↑',
+    cubeJumpSkills: '查看聯動技能 ↓',
+    matchedBadge: '能力匹配',
+    cubeMatchSummary: '已聚焦 {face}：匹配 {skills} 項技能、{works} 件作品',
+    workspaceLegend: {
+      monitor: '顯示器 → 作品預覽',
+      notebook: '簡歷本 → 簡歷 PDF',
+      lamp: '檯燈 → 明暗切換'
+    },
+    workspaceHint: '點擊畫面進入 3D 工作台 · 點擊顯示器／簡歷本／檯燈觸發彩蛋',
+    enterWorkspace: '進入 3D 工作台',
+    exitWorkspace: '退出 ✕',
+    immersiveHint: '拖曳 360° 環視 · 滾輪縮放 · 點擊顯示器／簡歷本／檯燈觸發彩蛋 · ESC 退出',
+    cubeHint: '點擊畫面進入 · 拖曳旋轉 · 點擊立方體六面聯動篩選技能與作品',
+    enterCube: '進入能力立方',
+    cubeImmersiveHint: '拖曳旋轉 · 滾輪縮放 · 點擊立方體面聯動篩選技能與作品 · ESC 退出',
+    comingSoon: '敬請期待',
+    fallbackWorkspace: '數碼創作工作台',
+    fallbackCube: 'AIGC 能力立方 · 能力矩陣',
+    deviceLabels: {
+      desk: '數碼工作台 · 關於我',
+      monitor: '顯示器 · 點擊預覽作品集',
+      notebook: '簡歷本 · 點擊開啟簡歷 PDF',
+      lamp: '檯燈 · 點擊切換明暗模式',
+      camera: '影像與媒體 · 實習經歷',
+      tablet: '視覺設計 · 校園經歷',
+      keyboard: '創意工具 · 專業技能',
+      phone: '互動體驗 · 聯絡方式',
+      ai: 'AIGC · 專業技能'
+    },
+    sceneText: {
+      screenWords: ['數碼媒體', '互動體驗', '視覺設計', 'AIGC', '動效影像', '視覺敘事'],
+      tabletWords: ['視覺', '設計'],
+      cubeFaces: {
+        VISUAL: '視覺',
+        AIGC: 'AIGC',
+        INTERACTIVE: '互動',
+        VIDEO: '影像',
+        MOTION: '動效',
+        DESIGN: '設計'
+      }
+    },
+    summaryList: [
+      '數碼媒體藝術本科畢業，現就讀香港嶺南大學**藝術科技與商業（ATB）**跨學科碩士課程，兼具視覺設計美學、互動科技應用與商業營運視野。',
+      '具備 3 段媒體營運及影片後期製作實習經驗，熟悉微信公眾號、視頻號及抖音內容推廣；擁有 **Three.js 互動敘事網頁遊戲**及 **AI 短劇上線**的專案落地經驗，善於運用 ChatGPT、Gemini 等 AI 工具提升內容產出效率。',
+      '操流利粵語及普通話，具備良好英語書面及工作溝通能力，熟悉香港及內地數碼文化生態，適應快節奏工作環境。'
+    ],
+    highlights: [
+      '嶺南大學 · ATB 碩士',
+      '數碼媒體藝術本科',
+      'Three.js 互動網頁開發',
+      'AI 短劇上線 & AIGC 工作流',
+      '粵語 · 普通話 · 英語'
+    ],
+    education: [
+      {
+        degree: '藝術科技與商業（ATB）碩士',
+        school: '香港嶺南大學',
+        period: 'Sep 2026 – Present',
+        note: '跨學科課程涵蓋藝術科技、數碼內容創新與商業管理，專注探索創意設計與商業落地的結合。'
+      },
+      {
+        degree: '數碼媒體藝術 藝術學士',
+        school: '江西服裝學院',
+        period: 'Sep 2022 – Jul 2026',
+        note: '主修課程：互動設計、動態繪本設計、影視後期製作、虛擬實境（VR）、數碼圖像處理及三維建模。'
+      }
+    ],
+    experience: [
+      {
+        role: '生活頻道實習生',
+        company: '廣東省河源廣播電視台',
+        period: 'Mar 2026 – May 2026',
+        details: [
+          '負責電視台節目影片剪輯及 AI 生成影片內容製作，協助頻道日常節目包裝與後期產出。'
+        ]
+      },
+      {
+        role: '社交媒體營運實習生',
+        company: '佛山市美創研設計研究有限公司',
+        period: 'Jul 2025 – Sep 2025',
+        details: [
+          '負責企業視頻號及抖音帳號的內容策劃、推廣及日常營運，並參與企業品牌推廣海報設計。'
+        ]
+      },
+      {
+        role: '後期製作及營運實習生',
+        company: '佛山市南海人力資源服務產業園',
+        period: 'Jul 2023 – Sep 2023',
+        details: [
+          '負責產業園微信公眾號及視頻號的日常營運、影片後期製作及宣傳海報設計；參與廣東多場 HR 專場對接會，協助現場活動執行並接觸企業客戶與求職者。'
+        ]
+      }
+    ],
+    projects: [
+      {
+        name: '大學生社團 · 活動策劃及視覺設計',
+        description: 'Sep 2022 – Jun 2026｜策劃並執行多項校園及社區志願服務活動；負責設計宣傳海報與視覺物料以提升學生參與度。'
+      }
+    ],
+    skillCategories: [
+      {
+        title: 'AI 與創意科技',
+        items: [
+          { index: 0, label: 'ChatGPT（文案構思與腳本）' },
+          { index: 1, label: 'Gemini（AI 影片與工作流）' },
+          { index: 2, label: 'Three.js（網頁 3D 特效）' }
+        ]
+      },
+      {
+        title: '設計與影視後期',
+        items: [
+          { index: 3, label: 'Adobe Photoshop' },
+          { index: 4, label: 'Premiere Pro' },
+          { index: 5, label: 'After Effects' },
+          { index: 6, label: '剪映 / CapCut' },
+          { index: 7, label: '3ds Max' },
+          { index: 8, label: 'Blender' },
+          { index: 9, label: 'Cinema 4D' }
+        ]
+      },
+      {
+        title: '辦公效率',
+        items: [
+          { index: 10, label: 'Microsoft Word / Excel / PowerPoint' }
+        ]
+      },
+      {
+        title: '語言能力',
+        items: [
+          { index: 11, label: '粵語（流利）' },
+          { index: 12, label: '普通話（母語）' },
+          { index: 13, label: '英語（工作溝通能力）' }
+        ]
+      }
+    ],
+    links: [
+      { label: '電郵', value: 'ririfaoudou@gmail.com', href: 'mailto:ririfaoudou@gmail.com' },
+      { label: '電話', value: '+852 5221 7712', href: 'tel:+85252217712' },
+      { label: '作品集網址', value: 'faoudou1.github.io/cv', href: 'https://faoudou1.github.io/cv/' },
+      { label: '現居地', value: '中國 · 香港', href: null },
+      { label: '學歷背景', value: '香港嶺南大學（ATB 碩士）· 江西服裝學院（本科）', href: null },
+      { label: '簡歷 PDF', value: '預覽或下載三語版本簡歷', href: PDF_FILES.tc.path, pdf: true }
+    ],
+    works: {
+      enter: '進入互動作品 →',
+      viewDetails: '查看專案詳情 →',
+      items: [
+        {
+          id: 'dinuhua',
+          tag: '互動敘事網頁遊戲 · 2026 畢業設計',
+          title: '帝女花 (Dai Nui Fa)',
+          desc: '角色：設計及開發。以經典粵劇《帝女花》為題材，將畢業設計落地為網頁端情景式互動敘事遊戲，包含章節選擇、劇情分支抉擇及多結局機制；結合章節動態影片、音效配樂與 Three.js 三維視覺特效，打造沉浸式數碼戲曲互動體驗。',
+          cover: '❀',
+          modalTitle: '帝女花 (Dai Nui Fa) · 互動敘事網頁遊戲',
+          url: 'https://is.gd/dinuhua'
+        },
+        {
+          id: 'ai-drama',
+          tag: 'AI 短劇 · 2025 – 2026',
+          title: '我家後門通天庭',
+          desc: '角色：AI 內容創作（團隊合作製作）。與團隊協作製作並成功於紅果短劇平台上線播出；運用 ChatGPT、Gemini 等生成式 AI 工具輔助劇本構思、分鏡設計與 AI 影片生成，並參與全片剪輯及後期製作。',
+          cover: '🎬',
+          modalTitle: '我家後門通天庭 · AI 短劇製作專案',
+          url: null,
+          showcase: {
+            kicker: 'AI 短劇製作專案 · 已於紅果短劇平台上線',
+            cards: [
+              { label: '擔任角色', value: 'AI 內容創作（團隊合作製作）' },
+              { label: '專案週期', value: '2025 – 2026' },
+              { label: '上線平台', value: '紅果短劇平台' },
+              { label: 'AI 與後期工具', value: 'ChatGPT · Gemini · AI 影片生成 · 全片剪輯與後期' }
+            ],
+            points: [
+              '與團隊緊密協作完成全片製作，並成功於紅果短劇平台上線播出。',
+              '運用 ChatGPT、Gemini 等生成式 AI 工具輔助劇本構思、分鏡設計與 AI 影片生成工作流。',
+              '參與全片剪輯與後期製作，確保視聽節奏與敘事質感統一。'
+            ]
+          }
+        },
+        {
+          id: 'lingnan-nova',
+          tag: 'Three.js 3D · 建築視覺化與潛行玩法',
+          title: '嶺南廣場 LINGNAN PLAZA · 3D 商業地標',
+          desc: '基於 Vite + Three.js 打造的互動式 3D 商業綜合體：融合自由漫遊與 5 關跨樓層潛行模式，包含物理玻璃幕牆、扶手電梯、巡邏保安 AI、安防駭入、日夜光照與繁簡英三語介面。',
+          cover: '🏙️',
+          modalTitle: '嶺南廣場 LINGNAN PLAZA · 3D 建築視覺化與潛行逃脫',
+          url: 'works/lingnan-station-nova/index.html?v=20261206'
+        },
+        {
+          id: 'tripcraft',
+          tag: '智慧旅遊 · 互動地圖輕應用',
+          title: '行策 · 智旅攻略',
+          desc: '覆蓋中國內地 28 座熱門城市及港澳地區的旅行路線規劃應用：支援跨城聯遊編排、高德／OSM 互動巡航地圖、預算拆解及繁簡英三語即時切換。',
+          cover: '🧭',
+          modalTitle: '行策 · 智旅攻略 · 互動路線規劃',
+          url: 'https://xingce-tripcraft.netlify.app'
+        },
+        {
+          id: 'milkfrog',
+          tag: '互動 SVG · 個人原創小作品',
+          title: '牛奶蛙破風日記',
+          desc: '純手寫 SVG + 原生 JavaScript 互動騎行場景：支援晴／雨／夜三種天氣切換、衝刺／鳴笛／翹孤輪互動動作及即時跳動碼表。',
+          cover: '🐸',
+          modalTitle: '牛奶蛙破風日記 · 互動 SVG 小場景',
+          url: 'works/milk-frog-bike.html'
+        }
+      ]
+    }
+  },
+  sc: {
+    name: '朱肖尚',
+    heroTitle: '艺术科技与商业（ATB）硕士 · 香港岭南大学',
+    location: '中国 · 香港',
+    email: 'ririfaoudou@gmail.com',
+    heroEyebrow: '求职意向 · 香港实习｜数字内容制作 / 新媒体运营 / 创意与视觉设计',
+    heroHint: '拖动背景旋转 · 滚动探索 ↓',
+    degreeLabel: '学历',
+    locationLabel: '现居',
+    copy: '复制邮箱',
+    copied: '已复制',
+    copyFailed: '复制失败，请手动复制邮箱：',
+    footerTag: 'Digital Creative Portfolio',
+    pdfLabel: '简历 PDF',
+    pdfTitle: '简历 PDF（简体中文版）',
+    pdfOpen: '新标签页打开',
+    pdfDownload: '下载',
+    pdfClose: '关闭',
+    pdfPreviewLabel: '预览版本：',
+    pdfQuickLabel: '快速下载：',
+    pdfFile: PDF_FILES.sc.path,
+    pdfDownloadName: PDF_FILES.sc.downloadName,
+    nav: ['关于', '教育', '实习', '校园', '作品', '技能', '联系'],
+    railNav: ['关于', '教育', '实习', '校园', '作品', '技能', '联系'],
+    sectionIndices: {
+      about: '01 / 个人简介',
+      workspace: '02 / 创作工作台',
+      education: '03 / 教育背景',
+      experience: '04 / 实习经历',
+      projects: '05 / 校园经历',
+      works: '06 / 精选作品',
+      cube: '07 / AIGC 能力立方',
+      skills: '08 / 专业技能',
+      contact: '09 / 联系方式'
+    },
+    sectionTitles: {
+      about: '关于我',
+      workspace: '数字创作工作台',
+      education: '教育背景',
+      experience: '实习经历',
+      projects: '校园经历',
+      works: '精选作品',
+      cube: 'AIGC 能力立方',
+      skills: '专业技能与语言',
+      contact: '联系方式'
+    },
+    availability: '求职中 · 香港实习',
+    themeToDark: '切换至展厅暗色模式',
+    themeToLight: '切换至画廊浅色模式',
+    toastThemeDark: '台灯已点亮 · 展厅暗色模式',
+    toastThemeLight: '画廊自然光 · 浅色画廊模式',
+    toastEmailCopied: '已复制邮箱：',
+    focusLensCaption: 'ATB 聚焦视角',
+    focusLensOptions: {
+      all: '全部',
+      'design-tech': '设计与技术',
+      'ops-business': '运营与商业'
+    },
+    particleTooltipOff: '唤醒微光',
+    particleTooltipOn: '收起微光 (ESC)',
+    toastParticleOn: '✦ 发现隐藏光影彩蛋 · 移动鼠标雕塑微光，按住聚拢，点击星核跳转重点',
+    toastParticleOff: '✦ 已回到静谧展厅背景',
+    orbitalTop: '↑ 顶部',
+    orbitalHero: '首页',
+    starCores: [
+      { id: 'about', label: '01 · 岭南 ATB' },
+      { id: 'works', label: '02 · 精选作品' },
+      { id: 'cube', label: '03 · AIGC 能力' },
+      { id: 'contact', label: '04 · 联系方式' }
+    ],
+    pfOpen: '新标签页打开',
+    pfClose: '关闭',
+    pfRoleLabel: '担任角色',
+    pfOutcomeLabel: '核心亮点',
+    cubeFilterAll: '重置 / 显示全部',
+    cubeFilterPrompt: '点击立方体任意面或下方标签，联动高亮相关技能与作品',
+    cubeFilterActive: '当前聚焦',
+    cubeJumpWorks: '查看联动作品 ↑',
+    cubeJumpSkills: '查看联动技能 ↓',
+    matchedBadge: '能力匹配',
+    cubeMatchSummary: '已聚焦 {face}：匹配 {skills} 项技能、{works} 件作品',
+    workspaceLegend: {
+      monitor: '显示器 → 作品预览',
+      notebook: '简历本 → 简历 PDF',
+      lamp: '台灯 → 明暗切换'
+    },
+    workspaceHint: '点击画面进入 3D 工作台 · 点击显示器 / 简历本 / 台灯触发彩蛋',
+    enterWorkspace: '进入 3D 工作台',
+    exitWorkspace: '退出 ✕',
+    immersiveHint: '拖动 360° 环视 · 滚轮缩放 · 点击显示器 / 简历本 / 台灯触发彩蛋 · ESC 退出',
+    cubeHint: '点击画面进入 · 拖动旋转 · 点击立方体六面联动筛选技能与作品',
+    enterCube: '进入能力立方',
+    cubeImmersiveHint: '拖动旋转 · 滚轮缩放 · 点击立方体面联动筛选技能与作品 · ESC 退出',
+    comingSoon: '敬请期待',
+    fallbackWorkspace: '数字创作工作台',
+    fallbackCube: 'AIGC 能力立方 · 能力矩阵',
+    deviceLabels: {
+      desk: '数字工作台 · 关于我',
+      monitor: '显示器 · 点击预览作品集',
+      notebook: '简历本 · 点击打开简历 PDF',
+      lamp: '台灯 · 点击切换明暗模式',
+      camera: '影像与媒体 · 实习经历',
+      tablet: '视觉设计 · 校园经历',
+      keyboard: '创意工具 · 专业技能',
+      phone: '互动体验 · 联系方式',
+      ai: 'AIGC · 专业技能'
+    },
+    sceneText: {
+      screenWords: ['数字媒体', '互动体验', '视觉设计', 'AIGC', '动效影像', '视觉叙事'],
+      tabletWords: ['视觉', '设计'],
+      cubeFaces: {
+        VISUAL: '视觉',
+        AIGC: 'AIGC',
+        INTERACTIVE: '互动',
+        VIDEO: '影像',
+        MOTION: '动效',
+        DESIGN: '设计'
+      }
+    },
+    summaryList: [
+      '数字媒体艺术本科背景，现就读于香港岭南大学**艺术科技与商业（ATB）**跨学科硕士项目，兼具视觉设计美学、互动科技应用与商业运营视野。',
+      '具备 3 段媒体运营与视频后期制作实习经历，熟悉微信公众号、视频号及抖音内容推广；拥有 **Three.js 互动叙事网页游戏**及 **AI 短剧上线**的项目落地经验，善于运用 ChatGPT、Gemini 等 AI 工具提升内容生产效率。',
+      '粤语、普通话流利，具备良好英语书面及工作沟通能力，熟悉内地与香港两地数字文化生态，适应快节奏工作环境。'
+    ],
+    highlights: [
+      '岭南大学 · ATB 硕士',
+      '数字媒体艺术本科',
+      'Three.js 互动网页开发',
+      'AI 短剧上线 & AIGC 工作流',
+      '粤语 · 普通话 · 英语'
+    ],
+    education: [
+      {
+        degree: '艺术科技与商业（ATB）硕士',
+        school: '香港岭南大学',
+        period: 'Sep 2026 – Present',
+        note: '跨学科课程涵盖艺术科技、数字内容创新与商业管理，专注探索创意设计与商业落地的结合。'
+      },
+      {
+        degree: '数字媒体艺术 艺术学士',
+        school: '江西服装学院',
+        period: 'Sep 2022 – Jul 2026',
+        note: '主修课程：交互设计、动态绘本设计、影视后期制作、虚拟现实（VR）、数字图像处理与三维建模。'
+      }
+    ],
+    experience: [
+      {
+        role: '生活频道实习生',
+        company: '广东省河源广播电视台',
+        period: 'Mar 2026 – May 2026',
+        details: [
+          '负责电视台节目视频剪辑及 AI 生成视频内容制作，协助频道日常节目包装与后期产出。'
+        ]
+      },
+      {
+        role: '新媒体运营实习生',
+        company: '佛山市美创研设计研究有限公司',
+        period: 'Jul 2025 – Sep 2025',
+        details: [
+          '负责企业视频号及抖音账号的内容策划、推广与日常运营，并参与企业品牌推广海报设计。'
+        ]
+      },
+      {
+        role: '后期制作与运营实习生',
+        company: '佛山市南海人力资源服务产业园',
+        period: 'Jul 2023 – Sep 2023',
+        details: [
+          '负责产业园微信公众号及视频号的日常运营、视频后期制作及宣传海报设计；参与广东多场 HR 专场对接会，协助现场活动执行并接触企业客户与求职者。'
+        ]
+      }
+    ],
+    projects: [
+      {
+        name: '大学生社团 · 活动策划与视觉设计',
+        description: 'Sep 2022 – Jun 2026｜策划并执行多项校园及社区志愿服务活动；负责设计宣传海报与视觉物料以提升学生参与度。'
+      }
+    ],
+    skillCategories: [
+      {
+        title: 'AI 与创意科技',
+        items: [
+          { index: 0, label: 'ChatGPT（文案构思与脚本）' },
+          { index: 1, label: 'Gemini（AI 视频与工作流）' },
+          { index: 2, label: 'Three.js（网页 3D 特效）' }
+        ]
+      },
+      {
+        title: '设计与影视后期',
+        items: [
+          { index: 3, label: 'Adobe Photoshop' },
+          { index: 4, label: 'Premiere Pro' },
+          { index: 5, label: 'After Effects' },
+          { index: 6, label: '剪映 / CapCut' },
+          { index: 7, label: '3ds Max' },
+          { index: 8, label: 'Blender' },
+          { index: 9, label: 'Cinema 4D' }
+        ]
+      },
+      {
+        title: '办公效率',
+        items: [
+          { index: 10, label: 'Microsoft Word / Excel / PowerPoint' }
+        ]
+      },
+      {
+        title: '语言能力',
+        items: [
+          { index: 11, label: '粤语（流利）' },
+          { index: 12, label: '普通话（母语）' },
+          { index: 13, label: '英语（工作沟通能力）' }
+        ]
+      }
+    ],
+    links: [
+      { label: '邮箱', value: 'ririfaoudou@gmail.com', href: 'mailto:ririfaoudou@gmail.com' },
+      { label: '电话', value: '+852 5221 7712', href: 'tel:+85252217712' },
+      { label: '作品集网址', value: 'faoudou1.github.io/cv', href: 'https://faoudou1.github.io/cv/' },
+      { label: '现居地', value: '中国 · 香港', href: null },
+      { label: '学历背景', value: '香港岭南大学（ATB 硕士）· 江西服装学院（本科）', href: null },
+      { label: '简历 PDF', value: '预览或下载三语版本简历', href: PDF_FILES.sc.path, pdf: true }
+    ],
+    works: {
+      enter: '进入互动作品 →',
+      viewDetails: '查看项目详情 →',
+      items: [
+        {
+          id: 'dinuhua',
+          tag: '互动叙事网页游戏 · 2026 毕业设计',
+          title: '帝女花 (Dai Nui Fa)',
+          desc: '角色：设计与开发。以粤剧经典《帝女花》为题材，将毕业设计落地为网页端情景式互动叙事游戏，包含章节选择、剧情分支抉择与多结局机制；结合章节动效视频、背景音乐与 Three.js 三维视觉特效，营造沉浸式数字戏曲互动体验。',
+          cover: '❀',
+          modalTitle: '帝女花 (Dai Nui Fa) · 互动叙事网页游戏',
+          url: 'https://is.gd/dinuhua'
+        },
+        {
+          id: 'ai-drama',
+          tag: 'AI 短剧 · 2025 – 2026',
+          title: '我家后门通天庭',
+          desc: '角色：AI 内容创作（团队合作制作）。与团队协作制作并成功在红果短剧平台上线播出；运用 ChatGPT、Gemini 等生成式 AI 工具辅助剧本构思、分镜设计与 AI 视频生成，并参与全片剪辑与后期制作。',
+          cover: '🎬',
+          modalTitle: '我家后门通天庭 · AI 短剧制作项目',
+          url: null,
+          showcase: {
+            kicker: 'AI 短剧制作项目 · 已于红果短剧平台上线',
+            cards: [
+              { label: '担任角色', value: 'AI 内容创作（团队合作制作）' },
+              { label: '项目周期', value: '2025 – 2026' },
+              { label: '上线平台', value: '红果短剧平台' },
+              { label: 'AI 与后期工具', value: 'ChatGPT · Gemini · AI 视频生成 · 全片剪辑与后期' }
+            ],
+            points: [
+              '与团队紧密协作完成全片制作，并成功在红果短剧平台上线播出。',
+              '运用 ChatGPT、Gemini 等生成式 AI 工具辅助剧本构思、分镜设计与 AI 视频生成工作流。',
+              '参与全片剪辑与后期制作，统一成片视听节奏与叙事质感。'
+            ]
+          }
+        },
+        {
+          id: 'lingnan-nova',
+          tag: 'Three.js 3D · 建筑可视化与潜行玩法',
+          title: '岭南广场 LINGNAN PLAZA · 3D 商业地标',
+          desc: '基于 Vite + Three.js 打造的交互式 3D 商业综合体：融合自由漫游与 5 关跨楼层潜行模式，包含物理玻璃幕墙、扶手电梯、巡逻保安 AI、安防骇入、日夜光照与繁简英三语界面。',
+          cover: '🏙️',
+          modalTitle: '岭南广场 LINGNAN PLAZA · 3D 建筑可视化与潜行逃脱',
+          url: 'works/lingnan-station-nova/index.html?v=20261206'
+        },
+        {
+          id: 'tripcraft',
+          tag: '智慧旅游 · 互动地图轻应用',
+          title: '行策 · 智旅攻略',
+          desc: '覆盖中国内地 28 座热门城市及港澳地区的旅行路线规划应用：支持跨城联游编排、高德 / OSM 互动巡航地图、预算拆解及繁简英三语实时切换。',
+          cover: '🧭',
+          modalTitle: '行策 · 智旅攻略 · 互动路线规划',
+          url: 'https://xingce-tripcraft.netlify.app'
+        },
+        {
+          id: 'milkfrog',
+          tag: '互动 SVG · 个人原创小作品',
+          title: '牛奶蛙破风日记',
+          desc: '纯手写 SVG + 原生 JavaScript 互动骑行场景：支持晴 / 雨 / 夜三种天气切换、冲刺 / 鸣笛 / 翘孤轮互动动作与实时跳动码表。',
+          cover: '🐸',
+          modalTitle: '牛奶蛙破风日记 · 互动 SVG 小场景',
+          url: 'works/milk-frog-bike.html'
         }
       ]
     }
@@ -462,53 +899,88 @@ const WORK_META = {
   dinuhua: {
     featured: true,
     cursor: 'PLAY',
-    role: { zh: '主创 · 交互叙事设计', en: 'Lead · Interactive Narrative' },
-    stack: ['Branching Story', 'AIGC Audiovisuals', 'Interactive Web'],
+    role: {
+      en: 'Designer & Developer',
+      tc: '設計及開發',
+      sc: '设计与开发'
+    },
+    stack: ['Branching Story', 'Three.js VFX', 'Audio & Motion'],
     outcome: {
-      zh: '将粤剧《帝女花》重构为分支抉择体验，融合影像演出与 AI 生成视听语言。',
-      en: 'Reimagines Cantonese opera "The Flower Princess" into a branching choice game with AI audiovisuals.'
+      en: 'Cantonese opera Dai Nui Fa reimagined as an interactive branching web game with multiple endings.',
+      tc: '以粵劇《帝女花》改編為多結局分支互動網頁遊戲，結合動態影片與 Three.js 特效。',
+      sc: '以粤剧《帝女花》改编为多结局分支互动网页游戏，结合动效视频与 Three.js 特效。'
     }
   },
-  milkfrog: {
+  'ai-drama': {
     featured: false,
-    cursor: 'PLAY',
-    role: { zh: '独立开发 · 互动 SVG', en: 'Solo Dev · Interactive SVG' },
-    stack: ['Hand-coded SVG', 'Vanilla JS', 'Live Telemetry'],
+    cursor: 'BRIEF',
+    role: {
+      en: 'AI Content Creator (Team)',
+      tc: 'AI 內容創作（團隊）',
+      sc: 'AI 内容创作（团队）'
+    },
+    stack: ['ChatGPT & Gemini', 'AI Video Workflow', 'Hongguo Platform'],
     outcome: {
-      zh: '纯手写 SVG 与原生 JS 实时骑行动画，集成晴/雨/夜三天气与跳动骑行码表。',
-      en: 'Hand-coded SVG + vanilla JS cycling animation with 3 weather states & live cycling computer.'
+      en: 'Team-produced AI short drama launched on the Hongguo Short Drama platform.',
+      tc: '團隊協作完成劇本、分鏡、AI 影片生成與後期剪輯，並於紅果短劇平台上線播出。',
+      sc: '团队协作完成剧本、分镜、AI 视频生成与后期剪辑，并在红果短剧平台上线播出。'
+    }
+  },
+  'lingnan-nova': {
+    featured: false,
+    cursor: 'VIEW 3D',
+    role: {
+      en: '3D Scene & Stealth Gameplay Dev',
+      tc: '3D 場景與潛行互動開發',
+      sc: '3D 场景与潜行交互开发'
+    },
+    stack: ['Vite', 'Three.js', 'Stealth AI', 'Trilingual UI'],
+    outcome: {
+      en: 'Dual Free-Cam & 5-level stealth escape modes with guard AI, security hacking & trilingual UI.',
+      tc: '支援自由漫遊與 5 關跨樓層潛行模式，集成保安 AI、安防駭入及繁簡英三語介面。',
+      sc: '支持自由漫游与 5 关跨楼层潜行模式，集成保安 AI、安防骇入及繁简英三语界面。'
     }
   },
   tripcraft: {
     featured: false,
     cursor: 'EXPLORE',
-    role: { zh: '产品策划 · 地图交互', en: 'Product · Map Interaction' },
+    role: {
+      en: 'Product & Map Interaction',
+      tc: '產品策劃 · 地圖互動',
+      sc: '产品策划 · 地图交互'
+    },
     stack: ['Amap / OSM', 'Trilingual UI', 'Route Planner'],
     outcome: {
-      zh: '覆盖内地 28 城及港澳地区，支持多城联游巡航地图、预算拆解与繁简英三语切换。',
-      en: 'Covers 28 Mainland cities + HK/Macau with multi-city routing, budget breakdown & trilingual UI.'
+      en: 'Covers 28 Mainland cities + HK/Macau with multi-city routing, budget breakdown & trilingual UI.',
+      tc: '覆蓋內地 28 城及港澳地區，支援多城聯遊巡航地圖、預算拆解與繁簡英三語切換。',
+      sc: '覆盖内地 28 城及港澳地区，支持多城联游巡航地图、预算拆解与繁简英三语切换。'
     }
   },
-  'lingnan-nova': {
-    featured: true,
-    cursor: 'VIEW 3D',
-    role: { zh: '3D 场景与潜行交互开发', en: '3D Scene & Stealth Gameplay Dev' },
-    stack: ['Vite', 'Three.js', 'Stealth AI', 'Trilingual UI'],
+  milkfrog: {
+    featured: false,
+    cursor: 'PLAY',
+    role: {
+      en: 'Solo Dev · Interactive SVG',
+      tc: '獨立開發 · 互動 SVG',
+      sc: '独立开发 · 互动 SVG'
+    },
+    stack: ['Hand-coded SVG', 'Vanilla JS', 'Live Telemetry'],
     outcome: {
-      zh: '支持自由漫游与 5 关跨楼层潜行逃脱双模式，集成保安 AI、安防骇入、雷达与繁简英三语。',
-      en: 'Dual Free-Cam & 5-level stealth escape modes with guard AI, security hacking, radar & trilingual UI.'
+      en: 'Hand-coded SVG + vanilla JS cycling animation with 3 weather states & live cycling computer.',
+      tc: '純手寫 SVG 與原生 JS 即時騎行動畫，集成晴／雨／夜三種天氣與跳動騎行碼表。',
+      sc: '纯手写 SVG 与原生 JS 实时骑行动画，集成晴/雨/夜三种天气与跳动骑行码表。'
     }
   }
 };
 
-/* AIGC Cube 六面 → 技能索引（0-based）与作品集 ID 联动映射 */
+/* AIGC Cube 六面 → 技能索引（0-based, 共 14 项）与作品集 ID 联动映射 */
 const CUBE_FACE_MAPPING = {
-  VISUAL: { skillIndices: [5, 6, 7, 10], workIds: ['lingnan-nova', 'dinuhua'] },
-  AIGC: { skillIndices: [6, 9, 10, 11], workIds: ['dinuhua', 'tripcraft'] },
-  INTERACTIVE: { skillIndices: [5, 6, 9], workIds: ['dinuhua', 'milkfrog', 'tripcraft', 'lingnan-nova'] },
-  VIDEO: { skillIndices: [8, 9, 11], workIds: ['dinuhua'] },
-  MOTION: { skillIndices: [7, 8, 9, 11], workIds: ['milkfrog', 'lingnan-nova'] },
-  DESIGN: { skillIndices: [5, 7, 10], workIds: ['lingnan-nova', 'tripcraft', 'milkfrog'] }
+  VISUAL: { skillIndices: [3, 7, 8, 9], workIds: ['dinuhua', 'lingnan-nova', 'ai-drama'] },
+  AIGC: { skillIndices: [0, 1], workIds: ['dinuhua', 'ai-drama', 'tripcraft'] },
+  INTERACTIVE: { skillIndices: [2, 8, 9], workIds: ['dinuhua', 'lingnan-nova', 'tripcraft', 'milkfrog'] },
+  VIDEO: { skillIndices: [1, 4, 5, 6], workIds: ['ai-drama', 'dinuhua'] },
+  MOTION: { skillIndices: [4, 5, 6, 8, 9], workIds: ['dinuhua', 'milkfrog', 'lingnan-nova'] },
+  DESIGN: { skillIndices: [3, 7, 8, 9, 10], workIds: ['dinuhua', 'lingnan-nova', 'tripcraft', 'milkfrog'] }
 };
 
 const CUBE_FACE_ORDER = ['VISUAL', 'AIGC', 'INTERACTIVE', 'VIDEO', 'MOTION', 'DESIGN'];
@@ -516,43 +988,46 @@ const CUBE_FACE_ORDER = ['VISUAL', 'AIGC', 'INTERACTIVE', 'VIDEO', 'MOTION', 'DE
 /* ATB 双重视角聚焦映射（非破坏性高亮） */
 const FOCUS_LENS_MAP = {
   highlights: {
-    0: ['design-tech'],
-    1: ['ops-business', 'design-tech'],
+    0: ['ops-business', 'design-tech'],
+    1: ['design-tech'],
     2: ['design-tech'],
-    3: ['design-tech'],
-    4: ['design-tech', 'ops-business']
+    3: ['design-tech', 'ops-business'],
+    4: ['ops-business']
   },
   education: {
     0: ['ops-business', 'design-tech'],
     1: ['design-tech']
   },
   experience: {
-    0: ['ops-business', 'design-tech'],
-    1: ['ops-business'],
-    2: ['design-tech']
+    0: ['design-tech'],
+    1: ['ops-business', 'design-tech'],
+    2: ['ops-business']
   },
   projects: {
-    0: ['ops-business']
+    0: ['ops-business', 'design-tech']
   },
   works: {
     dinuhua: ['design-tech'],
-    milkfrog: ['design-tech'],
-    tripcraft: ['ops-business'],
-    'lingnan-nova': ['design-tech', 'ops-business']
+    'ai-drama': ['design-tech', 'ops-business'],
+    'lingnan-nova': ['design-tech', 'ops-business'],
+    tripcraft: ['ops-business', 'design-tech'],
+    milkfrog: ['design-tech']
   },
   skills: {
-    0: ['ops-business'],
-    1: ['ops-business'],
-    2: ['ops-business'],
-    3: ['ops-business'],
-    4: ['ops-business'],
+    0: ['ops-business', 'design-tech'],
+    1: ['design-tech', 'ops-business'],
+    2: ['design-tech'],
+    3: ['design-tech', 'ops-business'],
+    4: ['design-tech', 'ops-business'],
     5: ['design-tech'],
-    6: ['design-tech'],
+    6: ['ops-business', 'design-tech'],
     7: ['design-tech'],
-    8: ['design-tech', 'ops-business'],
+    8: ['design-tech'],
     9: ['design-tech'],
-    10: ['design-tech', 'ops-business'],
-    11: ['ops-business', 'design-tech']
+    10: ['ops-business'],
+    11: ['ops-business'],
+    12: ['ops-business'],
+    13: ['ops-business', 'design-tech']
   }
 };
 
@@ -566,7 +1041,7 @@ function prefersReducedMotion() {
 const cloneData = (data) => JSON.parse(JSON.stringify(data));
 
 const state = {
-  language: 'zh',
+  language: 'en',
   theme: 'light',
   activeCubeFace: null,
   focusLens: 'all',
@@ -674,6 +1149,19 @@ function toggleTheme(silent) {
 /* ============================================================
  * 渲染主简历内容
  * ============================================================ */
+function renderRichText(node, rawText) {
+  if (!node) return;
+  node.textContent = '';
+  const parts = String(rawText || '').split(/(\*\*[^*]+\*\*)/g);
+  parts.forEach((part) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      node.appendChild(el('strong', null, part.slice(2, -2)));
+    } else if (part) {
+      node.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
 function renderResume() {
   const text = getText();
 
@@ -686,9 +1174,21 @@ function renderResume() {
   document.getElementById('heroHint').textContent = text.heroHint;
   document.getElementById('copyEmail').textContent = text.copy;
   document.getElementById('pdfBtn').textContent = text.pdfLabel;
-  document.getElementById('aboutSummary').textContent = text.summary;
   document.getElementById('workspaceHint').textContent = text.workspaceHint;
   document.getElementById('cubeHint').textContent = text.cubeHint;
+
+  const aboutSummary = document.getElementById('aboutSummary');
+  if (aboutSummary) {
+    aboutSummary.textContent = '';
+    const paragraphs = Array.isArray(text.summaryList)
+      ? text.summaryList
+      : (text.summary ? [text.summary] : []);
+    paragraphs.forEach((para) => {
+      const p = el('p', 'summary-copy-item');
+      renderRichText(p, para);
+      aboutSummary.appendChild(p);
+    });
+  }
 
   const availText = document.getElementById('availabilityText');
   if (availText) availText.textContent = text.availability;
@@ -705,6 +1205,13 @@ function renderResume() {
   if (cubeEnter) cubeEnter.textContent = text.enterCube;
   if (cubeExit) cubeExit.textContent = text.exitWorkspace;
   if (cubeImmHint) cubeImmHint.textContent = text.cubeImmersiveHint;
+
+  if (text.sectionIndices) {
+    Object.entries(text.sectionIndices).forEach(([key, value]) => {
+      const idxNode = document.getElementById('idx-' + key);
+      if (idxNode) idxNode.textContent = value;
+    });
+  }
 
   Object.entries(text.sectionTitles).forEach(([key, value]) => {
     const heading = document.getElementById('t-' + key);
@@ -769,14 +1276,29 @@ function renderResume() {
     projectsList.appendChild(row);
   });
 
-  // 个人技能（记录 0-based index 以便与 AIGC Cube 联动）
+  // 个人技能（按四大类分组渲染，同时保留 0-based skillIndex 联动 AIGC Cube & Focus Lens）
   const skillsGrid = document.getElementById('skillsGrid');
   skillsGrid.innerHTML = '';
-  text.skills.forEach((skill, idx) => {
-    const pill = el('span', 'skill-pill', skill);
-    pill.dataset.skillIndex = String(idx);
-    skillsGrid.appendChild(pill);
-  });
+  if (Array.isArray(text.skillCategories) && text.skillCategories.length) {
+    text.skillCategories.forEach((cat) => {
+      const block = el('div', 'skills-category');
+      block.appendChild(el('h3', 'skills-category-title', cat.title));
+      const pillsWrap = el('div', 'skills-category-pills');
+      (cat.items || []).forEach((skill) => {
+        const pill = el('span', 'skill-pill', skill.label);
+        pill.dataset.skillIndex = String(skill.index);
+        pillsWrap.appendChild(pill);
+      });
+      block.appendChild(pillsWrap);
+      skillsGrid.appendChild(block);
+    });
+  } else if (Array.isArray(text.skills)) {
+    text.skills.forEach((skill, idx) => {
+      const pill = el('span', 'skill-pill', skill);
+      pill.dataset.skillIndex = String(idx);
+      skillsGrid.appendChild(pill);
+    });
+  }
 
   // 联系方式
   const contactGrid = document.getElementById('contactGrid');
@@ -874,10 +1396,12 @@ function renderWorks(works) {
     idxBadge.setAttribute('aria-hidden', 'true');
     cover.appendChild(idxBadge);
 
+    const ctaLabel = item.url ? works.enter : (works.viewDetails || works.enter);
+
     const emoji = el('span', 'work-cover-emoji', item.cover);
     emoji.setAttribute('aria-hidden', 'true');
     cover.appendChild(emoji);
-    cover.appendChild(el('span', 'work-cover-cta', works.enter));
+    cover.appendChild(el('span', 'work-cover-cta', ctaLabel));
 
     const info = el('div', 'work-info');
     const tagRow = el('div', 'work-tag-row');
@@ -891,7 +1415,7 @@ function renderWorks(works) {
 
     // Monospace 角色与技术栈标签
     const metaPills = el('div', 'work-meta-pills');
-    const roleText = meta.role ? (meta.role[lang] || meta.role.zh) : '';
+    const roleText = meta.role ? (meta.role[lang] || meta.role.en) : '';
     if (roleText) {
       metaPills.appendChild(el('span', 'work-pill work-pill--role', roleText));
     }
@@ -903,7 +1427,7 @@ function renderWorks(works) {
     info.appendChild(metaPills);
 
     info.appendChild(el('p', 'work-desc', item.desc));
-    const enter = el('button', 'btn work-enter-btn', works.enter);
+    const enter = el('button', 'btn work-enter-btn', ctaLabel);
     enter.type = 'button';
     enter.dataset.work = item.id;
     info.appendChild(enter);
@@ -1078,22 +1602,49 @@ function pulseCard(node) {
 /* ============================================================
  * 交互：语言切换 / 主题切换 / 复制邮箱 / 磁性按钮 / 自定义光标
  * ============================================================ */
+function normalizeLanguage(langParam) {
+  const raw = String(langParam || '').trim().toLowerCase();
+  if (raw === 'tc' || raw === 'zh-hk' || raw === 'zh-tw' || raw === 'zh-hant' || raw === 'hant') return 'tc';
+  if (raw === 'sc' || raw === 'zh' || raw === 'zh-cn' || raw === 'zh-hans' || raw === 'hans') return 'sc';
+  if (raw === 'en' || raw === 'eng') return 'en';
+  return state.resumeData[raw] ? raw : 'en';
+}
+
+function getHtmlLangAttr(lang) {
+  if (lang === 'tc') return 'zh-Hant-HK';
+  if (lang === 'sc') return 'zh-Hans-CN';
+  return 'en';
+}
+
+function setLanguage(nextLang, options) {
+  const opts = options || {};
+  const normalized = normalizeLanguage(nextLang);
+  state.language = normalized;
+  document.body.dataset.lang = normalized;
+  document.documentElement.lang = getHtmlLangAttr(normalized);
+
+  document.querySelectorAll('.lang-btn').forEach((b) => {
+    const isActive = b.dataset.lang === normalized;
+    b.classList.toggle('active', isActive);
+    b.setAttribute('aria-pressed', String(isActive));
+  });
+
+  if (!opts.skipRender) {
+    renderResume();
+    const pdfModal = document.getElementById('pdfModal');
+    if (pdfModal && pdfModal.classList.contains('open')) {
+      syncPdfModal(normalized);
+    }
+  }
+}
+
 function bindLanguageToggle() {
   document.querySelectorAll('.lang-btn').forEach((button) => {
     button.addEventListener('click', () => {
-      state.language = button.dataset.lang;
-      document.body.dataset.lang = state.language;
-      document.documentElement.lang = state.language === 'zh' ? 'zh-CN' : 'en';
-      document.querySelectorAll('.lang-btn').forEach((b) => {
-        const isActive = b === button;
-        b.classList.toggle('active', isActive);
-        b.setAttribute('aria-pressed', String(isActive));
-      });
-      renderResume();
+      setLanguage(button.dataset.lang);
     });
   });
-  document.body.dataset.lang = state.language;
-  document.documentElement.lang = 'zh-CN';
+  setLanguage(state.language, { skipRender: true });
 }
 
 function bindThemeToggle() {
@@ -1232,30 +1783,54 @@ function bindCustomCursor() {
  * 简历 PDF：站内预览弹层
  * ============================================================ */
 let pdfPrevFocus = null;
+let pdfActiveLang = null;
 
-function openResumePdf() {
-  const modal = document.getElementById('pdfModal');
-  if (!modal) return;
+function syncPdfModal(pdfLang) {
+  const targetLang = (typeof pdfLang === 'string' && PDF_FILES[pdfLang]) ? pdfLang : state.language;
+  pdfActiveLang = targetLang;
 
-  const text = getText();
+  const uiText = getText();
+  const langData = state.resumeData[targetLang] || uiText;
+  const fileCfg = PDF_FILES[targetLang] || PDF_FILES.en;
+  const encodedPath = encodeURI(fileCfg.path);
+
   const frame = document.getElementById('pdfFrame');
   const openTab = document.getElementById('pdfOpenTab');
   const download = document.getElementById('pdfDownload');
 
-  document.getElementById('pdfModalTitle').textContent = text.pdfTitle;
-  document.getElementById('pdfClose').setAttribute('aria-label', text.pdfClose);
+  document.getElementById('pdfModalTitle').textContent = langData.pdfTitle || uiText.pdfTitle;
+  document.getElementById('pdfClose').setAttribute('aria-label', uiText.pdfClose);
 
-  openTab.textContent = text.pdfOpen;
-  openTab.href = text.pdfFile;
+  const prevLabel = document.getElementById('pdfVerPreviewLabel');
+  const quickLabel = document.getElementById('pdfVerQuickLabel');
+  if (prevLabel) prevLabel.textContent = uiText.pdfPreviewLabel || 'Preview:';
+  if (quickLabel) quickLabel.textContent = uiText.pdfQuickLabel || 'Quick Download:';
 
-  download.textContent = text.pdfDownload;
-  download.href = text.pdfFile;
-  download.setAttribute('download', text.pdfDownloadName);
+  openTab.textContent = uiText.pdfOpen;
+  openTab.href = encodedPath;
 
-  if (frame.dataset.src !== text.pdfFile) {
-    frame.src = text.pdfFile + '#view=FitH';
-    frame.dataset.src = text.pdfFile;
+  download.textContent = uiText.pdfDownload;
+  download.href = encodedPath;
+  download.setAttribute('download', fileCfg.downloadName);
+
+  document.querySelectorAll('.pdf-ver-btn').forEach((btn) => {
+    const active = btn.dataset.pdfLang === targetLang;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  if (frame.dataset.src !== encodedPath) {
+    frame.src = encodedPath + '#view=FitH';
+    frame.dataset.src = encodedPath;
   }
+}
+
+function openResumePdf(pdfLang) {
+  const modal = document.getElementById('pdfModal');
+  if (!modal) return;
+
+  const targetLang = (typeof pdfLang === 'string' && PDF_FILES[pdfLang]) ? pdfLang : state.language;
+  syncPdfModal(targetLang);
 
   pdfPrevFocus = document.activeElement;
   modal.classList.add('open');
@@ -1275,6 +1850,7 @@ function closeResumePdf() {
   const frame = document.getElementById('pdfFrame');
   frame.src = 'about:blank';
   delete frame.dataset.src;
+  pdfActiveLang = null;
 
   if (pdfPrevFocus && typeof pdfPrevFocus.focus === 'function') pdfPrevFocus.focus();
 }
@@ -1283,10 +1859,16 @@ function bindPdfModal() {
   const modal = document.getElementById('pdfModal');
   if (!modal) return;
 
-  document.getElementById('pdfBtn').addEventListener('click', openResumePdf);
+  document.getElementById('pdfBtn').addEventListener('click', () => openResumePdf());
   document.getElementById('pdfClose').addEventListener('click', closeResumePdf);
   modal.querySelectorAll('[data-pdf-close]').forEach((node) => {
     node.addEventListener('click', closeResumePdf);
+  });
+
+  modal.querySelectorAll('.pdf-ver-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      syncPdfModal(btn.dataset.pdfLang);
+    });
   });
 
   document.addEventListener('keydown', (event) => {
@@ -1295,7 +1877,7 @@ function bindPdfModal() {
 }
 
 /* ============================================================
- * 作品集浮层：iframe 内嵌所选作品 + Quick-Brief 元信息栏
+ * 作品集浮层：iframe 内嵌所选作品 / 项目详情面板 + Quick-Brief 元信息栏
  * ============================================================ */
 let pfPrevFocus = null;
 let pfCurrentWorkId = null;
@@ -1304,6 +1886,36 @@ function getWork(workId) {
   const works = getText().works;
   if (!works || !Array.isArray(works.items)) return null;
   return works.items.find((item) => item.id === workId) || works.items[0] || null;
+}
+
+function renderShowcaseBody(work) {
+  const box = document.getElementById('pfShowcaseBody');
+  if (!box) return;
+  box.textContent = '';
+
+  const sc = work.showcase || {};
+  const banner = el('div', 'pf-showcase-banner');
+  if (sc.kicker) banner.appendChild(el('p', 'pf-showcase-kicker', sc.kicker));
+  banner.appendChild(el('h4', null, work.title));
+  banner.appendChild(el('p', null, work.desc));
+  box.appendChild(banner);
+
+  if (Array.isArray(sc.cards) && sc.cards.length) {
+    const grid = el('div', 'pf-showcase-grid');
+    sc.cards.forEach((c) => {
+      const card = el('div', 'pf-showcase-card');
+      card.appendChild(el('h5', null, c.label));
+      card.appendChild(el('p', null, c.value));
+      grid.appendChild(card);
+    });
+    box.appendChild(grid);
+  }
+
+  if (Array.isArray(sc.points) && sc.points.length) {
+    const ul = el('ul', 'pf-showcase-points');
+    sc.points.forEach((pt) => ul.appendChild(el('li', null, pt)));
+    box.appendChild(ul);
+  }
 }
 
 function syncPortfolioModalMeta(workId) {
@@ -1317,8 +1929,14 @@ function syncPortfolioModalMeta(workId) {
   if (title) title.textContent = work.modalTitle;
   const openTab = document.getElementById('pfOpenTab');
   if (openTab) {
-    openTab.href = work.url;
-    openTab.textContent = text.pfOpen;
+    if (work.url) {
+      openTab.href = work.url;
+      openTab.textContent = text.pfOpen;
+      openTab.hidden = false;
+    } else {
+      openTab.href = 'about:blank';
+      openTab.hidden = true;
+    }
   }
   const closeBtn = document.getElementById('pfClose');
   if (closeBtn) closeBtn.setAttribute('aria-label', text.pfClose);
@@ -1330,10 +1948,15 @@ function syncPortfolioModalMeta(workId) {
   if (roleLabel) roleLabel.textContent = text.pfRoleLabel;
   if (outcomeLabel) outcomeLabel.textContent = text.pfOutcomeLabel;
   if (roleValue) {
-    roleValue.textContent = meta.role ? (meta.role[lang] || meta.role.zh) : work.tag;
+    roleValue.textContent = meta.role ? (meta.role[lang] || meta.role.en) : work.tag;
   }
   if (outcomeValue) {
-    outcomeValue.textContent = meta.outcome ? (meta.outcome[lang] || meta.outcome.zh) : work.desc;
+    outcomeValue.textContent = meta.outcome ? (meta.outcome[lang] || meta.outcome.en) : work.desc;
+  }
+
+  const showcaseBody = document.getElementById('pfShowcaseBody');
+  if (showcaseBody && !work.url) {
+    renderShowcaseBody(work);
   }
 }
 
@@ -1347,11 +1970,26 @@ function openPortfolio(workId) {
   syncPortfolioModalMeta(work.id);
 
   const frame = document.getElementById('pfFrame');
-  frame.title = work.modalTitle;
-  if (frame.dataset.src !== work.url) {
-    frame.src = work.url;
-    frame.dataset.src = work.url;
+  const showcaseBody = document.getElementById('pfShowcaseBody');
+
+  if (work.url) {
+    frame.hidden = false;
+    if (showcaseBody) showcaseBody.hidden = true;
+    frame.title = work.modalTitle;
+    if (frame.dataset.src !== work.url) {
+      frame.src = work.url;
+      frame.dataset.src = work.url;
+    }
+  } else {
+    frame.src = 'about:blank';
+    delete frame.dataset.src;
+    frame.hidden = true;
+    if (showcaseBody) {
+      renderShowcaseBody(work);
+      showcaseBody.hidden = false;
+    }
   }
+
   pfPrevFocus = document.activeElement;
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
@@ -1377,6 +2015,8 @@ function closePortfolio() {
   } catch (error) { /* 跨域 iframe 忽略 */ }
   frame.src = 'about:blank';
   delete frame.dataset.src;
+  const showcaseBody = document.getElementById('pfShowcaseBody');
+  if (showcaseBody) showcaseBody.hidden = true;
   if (pfPrevFocus && typeof pfPrevFocus.focus === 'function') pfPrevFocus.focus();
 }
 
@@ -2054,6 +2694,7 @@ function init3DScene() {
       return;
     }
     if (isInteractiveTarget(event.target)) return;
+    if (event.pointerType === 'touch') return;
     if (event.pointerType === 'mouse' && event.cancelable) event.preventDefault();
     drag.active = true;
     drag.lastX = event.clientX;
@@ -3172,7 +3813,7 @@ function initCubeScene() {
     drag.lastX = event.clientX;
     drag.lastY = event.clientY;
     canvas.style.cursor = 'grabbing';
-    if (event.cancelable) event.preventDefault();
+    if (event.pointerType !== 'touch' && event.cancelable) event.preventDefault();
   });
 
   window.addEventListener('pointermove', (event) => {
@@ -3806,13 +4447,30 @@ function bindParticleAtelier() {
   });
 }
 
+function parseUrlParams() {
+  const params = new URLSearchParams(window.location.search || '');
+  const langParam = params.get('lang');
+  if (langParam) {
+    state.language = normalizeLanguage(langParam);
+  }
+  const viewParam = String(params.get('view') || '').trim().toLowerCase();
+  if (viewParam === 'design' || viewParam === 'design-tech') {
+    state.focusLens = 'design-tech';
+  } else if (viewParam === 'ops' || viewParam === 'ops-business') {
+    state.focusLens = 'ops-business';
+  } else if (viewParam === 'all') {
+    state.focusLens = 'all';
+  }
+}
+
 /* ============================================================
  * 启动入口
  * ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
+  parseUrlParams();
   applyTheme('light', { silent: true });
-  renderResume();
   bindLanguageToggle();
+  renderResume();
   bindThemeToggle();
   bindFocusLens();
   bindParticleAtelier();
@@ -3857,6 +4515,7 @@ window.__atelier = {
       Object.entries(SCENE_LOOPS).map(([k, ctrl]) => [k, { running: ctrl.isRunning(), visible: ctrl.isVisible() }])
     )
   }),
+  setLanguage,
   toggleTheme,
   setFocusLens,
   toggleParticleAtelier,
