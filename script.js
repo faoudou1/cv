@@ -224,12 +224,12 @@ const defaultResumeData = {
         },
         {
           id: 'lingnan-nova',
-          tag: 'Three.js 3D · 建筑可视化',
-          title: 'NOVA 岭南站 · 3D 商业地标',
-          desc: '基于 Vite + Three.js 打造的佛山岭南站交互式 3D 建筑可视化：包含流线型物理玻璃幕墙、多楼层挑空中庭与交叉扶梯、110 位实时行人流模拟与奢尚品牌灯箱，支持多视角平滑转场、日间／黄昏蓝调光照过渡，以及「圣诞奇幻季／平日商业版」一键主题切换。',
+          tag: 'Three.js 3D · 建筑可视化 / 潜行玩法',
+          title: '岭南广场 LINGNAN PLAZA · 3D 商业地标与潜行场景',
+          desc: '基于 Vite + Three.js 打造的佛山岭南广场 3D 交互式商业综合体：融合自由漫游与 5 关跨楼层潜行逃脱双模式，包含 B1–L4 五层挑空中庭、物理玻璃幕墙、交叉扶梯与观光电梯、实时行人流与奢尚灯箱、巡逻保安 AI、CCTV／激光安防与主机骇入、楼层雷达、三档难度、日间／黄昏蓝调光照、「圣诞主题／平日商业」一键切换及繁简英三语支持。',
           cover: '🏙️',
-          modalTitle: 'NOVA 岭南站 · 3D 交互式建筑可视化',
-          url: 'works/lingnan-station-nova/index.html'
+          modalTitle: '岭南广场 LINGNAN PLAZA · 3D 建筑可视化与潜行逃脱',
+          url: 'works/lingnan-station-nova/index.html?v=20261206'
         }
       ]
     }
@@ -445,12 +445,12 @@ const defaultResumeData = {
         },
         {
           id: 'lingnan-nova',
-          tag: 'Three.js 3D · ArchViz',
-          title: 'NOVA Lingnan Station · 3D Landmark',
-          desc: 'An interactive 3D architectural visualization of Foshan Lingnan Station (NOVA) built with Vite + Three.js: streamlined physical glass facade, multi-level atrium with crisscrossed escalators, 110 animated instanced pedestrians, illuminated luxury billboards, smooth camera presets, Daylight/Blue-Hour lighting, and real-time Christmas/Everyday theme switching.',
+          tag: 'Three.js 3D · ArchViz & Stealth',
+          title: 'LINGNAN PLAZA · 3D Landmark & Stealth',
+          desc: 'An interactive 3D commercial complex of Foshan Lingnan Plaza built with Vite + Three.js, combining Free-Cam architectural exploration with a 5-level multi-floor stealth & escape mode: B1–L4 atrium, physical glass facade, escalators & scenic elevators, patrolling guard AI, CCTV/laser security & terminal hacking, floor radar, 3 difficulty tiers, Daylight/Blue-Hour lighting, Christmas/Everyday themes, and trilingual UI.',
           cover: '🏙️',
-          modalTitle: 'NOVA Lingnan Station · 3D Architectural Visualization',
-          url: 'works/lingnan-station-nova/index.html'
+          modalTitle: 'LINGNAN PLAZA · 3D Architectural Visualization & Stealth',
+          url: 'works/lingnan-station-nova/index.html?v=20261206'
         }
       ]
     }
@@ -492,11 +492,11 @@ const WORK_META = {
   'lingnan-nova': {
     featured: true,
     cursor: 'VIEW 3D',
-    role: { zh: '3D 场景与交互开发', en: '3D Scene & Interactive Dev' },
-    stack: ['Vite', 'Three.js', 'PBR Glass'],
+    role: { zh: '3D 场景与潜行交互开发', en: '3D Scene & Stealth Gameplay Dev' },
+    stack: ['Vite', 'Three.js', 'Stealth AI', 'Trilingual UI'],
     outcome: {
-      zh: '物理玻璃幕墙、110 位实时行人流模拟、日间/黄昏蓝调光照与主题一键切换。',
-      en: 'Physical glass facade, 110 instanced pedestrians, Daylight/Blue-Hour lighting & theme toggle.'
+      zh: '支持自由漫游与 5 关跨楼层潜行逃脱双模式，集成保安 AI、安防骇入、雷达与繁简英三语。',
+      en: 'Dual Free-Cam & 5-level stealth escape modes with guard AI, security hacking, radar & trilingual UI.'
     }
   }
 };
