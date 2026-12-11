@@ -38,6 +38,8 @@ const defaultResumeData = {
     email: 'ririfaoudou@gmail.com',
     heroEyebrow: 'Target Role · Digital Content, Social Media Operations & Creative Design (Internship)',
     heroHint: 'Drag the background to rotate · Scroll to explore ↓',
+    heroHintDesktop: 'Drag the background to rotate · Scroll to explore · Click ✦ for particles ↓',
+    heroHintMobile: 'Scroll to explore · Tap ✦ for a surprise ↓',
     degreeLabel: 'Degree',
     locationLabel: 'Based in',
     copy: 'Copy Email',
@@ -91,7 +93,11 @@ const defaultResumeData = {
     },
     particleTooltipOff: 'Awaken Particles',
     particleTooltipOn: 'Exit Atelier (ESC)',
+    particleTooltipOffMobile: 'Tap or long-press ✦ for particles',
+    particleTooltipOnMobile: 'Tap ✦ or × to exit particles',
+    particleExitLabel: 'Exit Particles',
     toastParticleOn: '✦ Particle Atelier awakened · Move to sculpt light, hold to gather, click star cores to jump',
+    toastParticleOnMobile: '✦ Particle Atelier awakened · Scroll & swipe to sculpt light, tap ✦ or × to exit',
     toastParticleOff: '✦ Returned to ambient gallery backdrop',
     orbitalTop: '↑ TOP',
     orbitalHero: 'TOP',
@@ -325,6 +331,8 @@ const defaultResumeData = {
     email: 'ririfaoudou@gmail.com',
     heroEyebrow: '求職意向 · 香港實習｜數碼內容製作／社交媒體營運／創意及視覺設計',
     heroHint: '拖曳背景旋轉 · 滾動探索 ↓',
+    heroHintDesktop: '拖曳背景旋轉 · 滾動探索 · 點擊 ✦ 喚醒微光 ↓',
+    heroHintMobile: '上下滑動探索 · 點擊 ✦ 觸發粒子彩蛋 ↓',
     degreeLabel: '學歷',
     locationLabel: '現居',
     copy: '複製電郵',
@@ -378,7 +386,11 @@ const defaultResumeData = {
     },
     particleTooltipOff: '喚醒微光',
     particleTooltipOn: '收起微光 (ESC)',
+    particleTooltipOffMobile: '點擊或長按 ✦ 觸發粒子彩蛋',
+    particleTooltipOnMobile: '點擊 ✦ 或 × 退出粒子彩蛋',
+    particleExitLabel: '退出粒子彩蛋',
     toastParticleOn: '✦ 發現隱藏光影彩蛋 · 移動滑鼠雕塑微光，按住聚攏，點擊星核跳轉重點',
+    toastParticleOnMobile: '✦ 粒子彩蛋已開啟 · 可自由滑動瀏覽並帶動微光，點擊 ✦ 或 × 隨時退出',
     toastParticleOff: '✦ 已回到靜謐展廳背景',
     orbitalTop: '↑ 頂部',
     orbitalHero: '首頁',
@@ -612,6 +624,8 @@ const defaultResumeData = {
     email: 'ririfaoudou@gmail.com',
     heroEyebrow: '求职意向 · 香港实习｜数字内容制作 / 新媒体运营 / 创意与视觉设计',
     heroHint: '拖动背景旋转 · 滚动探索 ↓',
+    heroHintDesktop: '拖动背景旋转 · 滚动探索 · 点击 ✦ 唤醒微光 ↓',
+    heroHintMobile: '上下滑动探索 · 点击 ✦ 触发粒子彩蛋 ↓',
     degreeLabel: '学历',
     locationLabel: '现居',
     copy: '复制邮箱',
@@ -665,7 +679,11 @@ const defaultResumeData = {
     },
     particleTooltipOff: '唤醒微光',
     particleTooltipOn: '收起微光 (ESC)',
+    particleTooltipOffMobile: '点击或长按 ✦ 触发粒子彩蛋',
+    particleTooltipOnMobile: '点击 ✦ 或 × 退出粒子彩蛋',
+    particleExitLabel: '退出粒子彩蛋',
     toastParticleOn: '✦ 发现隐藏光影彩蛋 · 移动鼠标雕塑微光，按住聚拢，点击星核跳转重点',
+    toastParticleOnMobile: '✦ 粒子彩蛋已开启 · 可自由滑动浏览并带动微光，点击 ✦ 或 × 随时退出',
     toastParticleOff: '✦ 已回到静谧展厅背景',
     orbitalTop: '↑ 顶部',
     orbitalHero: '首页',
@@ -1162,6 +1180,27 @@ function renderRichText(node, rawText) {
   });
 }
 
+function isMobileOrTouch() {
+  return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 768;
+}
+
+function refreshAdaptiveHints() {
+  const text = getText();
+  const mobile = isMobileOrTouch();
+  const heroHint = document.getElementById('heroHint');
+  if (heroHint) {
+    heroHint.textContent = mobile
+      ? (text.heroHintMobile || text.heroHint)
+      : (text.heroHintDesktop || text.heroHint);
+  }
+  const exitText = document.getElementById('particleExitText');
+  const exitBtn = document.getElementById('particleExitBtn');
+  const exitLabel = text.particleExitLabel || 'Exit Particles';
+  if (exitText) exitText.textContent = exitLabel;
+  if (exitBtn) exitBtn.setAttribute('aria-label', exitLabel);
+  updateParticleTriggerUI();
+}
+
 function renderResume() {
   const text = getText();
 
@@ -1171,7 +1210,7 @@ function renderResume() {
   document.getElementById('heroDegree').textContent = text.heroTitle;
   document.getElementById('heroLocationLabel').textContent = text.locationLabel;
   document.getElementById('heroLocation').textContent = text.location;
-  document.getElementById('heroHint').textContent = text.heroHint;
+  refreshAdaptiveHints();
   document.getElementById('copyEmail').textContent = text.copy;
   document.getElementById('pdfBtn').textContent = text.pdfLabel;
   document.getElementById('workspaceHint').textContent = text.workspaceHint;
@@ -2311,8 +2350,9 @@ function init3DScene() {
 
   const prefersReduced = prefersReducedMotion();
   const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  const isMobilePerf = isCoarsePointer || window.innerWidth < 768;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobilePerf, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const scene = new THREE.Scene();
@@ -2336,8 +2376,8 @@ function init3DScene() {
   identityGlow.position.set(0, 0.4, -1.5);
   scene.add(identityGlow);
 
-  // ---- 基础环境微粒场 ----
-  const particleCount = 1100;
+  // ---- 基础环境微粒场（移动端自动缩减至 ~44% 以保持 60fps 流畅低功耗） ----
+  const particleCount = isMobilePerf ? 480 : 1100;
   const positions = new Float32Array(particleCount * 3);
   const colors = new Float32Array(particleCount * 3);
   const particleSeeds = [];
@@ -2374,8 +2414,8 @@ function init3DScene() {
     colAttr.needsUpdate = true;
   }
 
-  // ---- Particle Atelier 动态流光粒子池（仅在彩蛋唤醒后生成并参与物理雕塑） ----
-  const maxAtelierCount = isCoarsePointer ? 96 : 320;
+  // ---- Particle Atelier 动态流光粒子池（仅在彩蛋唤醒后生成并参与物理雕塑，移动端缩减至 45%） ----
+  const maxAtelierCount = isMobilePerf ? 144 : 320;
   const atelierPos = new Float32Array(maxAtelierCount * 3);
   const atelierCol = new Float32Array(maxAtelierCount * 3);
   const atelierVel = new Float32Array(maxAtelierCount * 3);
@@ -2475,8 +2515,14 @@ function init3DScene() {
     atelierCol[p3 + 2] = c.b;
   }
 
+  let lastRippleAt = 0;
+
   function emitStarCoreRipple(clientX, clientY) {
     if (!state.particleAtelier) return;
+    const now = performance.now();
+    if (now - lastRippleAt < 80) return;
+    lastRippleAt = now;
+
     const center = screenToWorld(clientX, clientY, new THREE.Vector3());
     const count = isCoarsePointer ? 18 : 34;
     for (let i = 0; i < count; i++) {
@@ -2498,7 +2544,13 @@ function init3DScene() {
     setActive: (active) => {
       if (!active) vortexActive = false;
     },
-    emitRipple: emitStarCoreRipple
+    emitRipple: emitStarCoreRipple,
+    getConfig: () => ({
+      isMobilePerf,
+      particleCount,
+      maxAtelierCount,
+      pixelRatio: renderer.getPixelRatio()
+    })
   };
 
   // ---- 远景几何体（拥有「自由漂浮位」与「结构秩序排列位」双态，随滚动平滑插值） ----
@@ -2652,72 +2704,52 @@ function init3DScene() {
   const tmpQTarget = new THREE.Quaternion();
   const tmpSpawnPos = new THREE.Vector3();
 
-  window.addEventListener('mousemove', (event) => {
-    pointer.tx = (event.clientX / window.innerWidth) * 2 - 1;
-    pointer.ty = (event.clientY / window.innerHeight) * 2 - 1;
+  let lastTrailAt = 0;
 
-    const dx = event.clientX - window.innerWidth / 2;
-    const dy = event.clientY - window.innerHeight / 2;
+  function updateParallaxAndHover(clientX, clientY) {
+    pointer.tx = (clientX / window.innerWidth) * 2 - 1;
+    pointer.ty = (clientY / window.innerHeight) * 2 - 1;
+
+    const dx = clientX - window.innerWidth / 2;
+    const dy = clientY - window.innerHeight / 2;
     const distance = Math.sqrt(dx * dx + dy * dy);
     const hovered = distance < Math.min(window.innerWidth, window.innerHeight) * 0.28;
     identityHover += ((hovered ? 1 : 0) - identityHover) * 0.08;
+  }
 
-    if (state.particleAtelier && !document.body.classList.contains('is-pdf-open') && !document.body.classList.contains('is-pf-open')) {
-      screenToWorld(event.clientX, event.clientY, tmpSpawnPos);
-      if (vortexActive) vortexWorld.copy(tmpSpawnPos);
-      const count = (prefersReduced || isCoarsePointer) ? 1 : 3;
-      for (let i = 0; i < count; i++) {
-        spawnAtelierParticle(
-          tmpSpawnPos.x + (Math.random() - 0.5) * 0.32,
-          tmpSpawnPos.y + (Math.random() - 0.5) * 0.32,
-          tmpSpawnPos.z + (Math.random() - 0.5) * 0.45,
-          (Math.random() - 0.5) * 0.022,
-          (Math.random() - 0.5) * 0.022 + 0.004,
-          (Math.random() - 0.5) * 0.014,
-          (prefersReduced ? 0.9 : 1.5) + Math.random() * 0.9
-        );
-      }
+  function spawnParticleTrail(clientX, clientY, isTouch) {
+    if (!state.particleAtelier || document.body.classList.contains('is-pdf-open') || document.body.classList.contains('is-pf-open')) {
+      return;
     }
-  }, { passive: true });
+    const now = performance.now();
+    if (isTouch && now - lastTrailAt < 18) return;
+    lastTrailAt = now;
+
+    screenToWorld(clientX, clientY, tmpSpawnPos);
+    if (vortexActive) vortexWorld.copy(tmpSpawnPos);
+    const count = (prefersReduced || isMobilePerf) ? 2 : 3;
+    for (let i = 0; i < count; i++) {
+      spawnAtelierParticle(
+        tmpSpawnPos.x + (Math.random() - 0.5) * 0.34,
+        tmpSpawnPos.y + (Math.random() - 0.5) * 0.34,
+        tmpSpawnPos.z + (Math.random() - 0.5) * 0.45,
+        (Math.random() - 0.5) * 0.022,
+        (Math.random() - 0.5) * 0.022 + 0.004,
+        (Math.random() - 0.5) * 0.014,
+        (prefersReduced ? 0.9 : 1.5) + Math.random() * 0.9
+      );
+    }
+  }
 
   function isInteractiveTarget(target) {
     return !!(target && target.closest &&
-      target.closest('a, button, summary, details, input, textarea, select, .card, .top-bar, .pdf-modal, .pf-modal, .orbital-dial, .focus-lens-bar, .star-cores-layer, canvas#wsCanvas, canvas#cubeCanvas'));
+      target.closest('a, button, summary, details, input, textarea, select, .card, .top-bar, .pdf-modal, .pf-modal, .orbital-dial, .focus-lens-bar, .star-cores-layer, #particleExitBtn, canvas#wsCanvas, canvas#cubeCanvas'));
   }
 
-  window.addEventListener('pointerdown', (event) => {
-    if (state.particleAtelier) {
-      if (event.button === 0 && !event.target.closest('a, button, summary, details, input, textarea, select, .pdf-modal, .pf-modal, .top-bar, .orbital-dial, .star-cores-layer')) {
-        vortexActive = true;
-        screenToWorld(event.clientX, event.clientY, vortexWorld);
-      }
-      return;
-    }
-    if (isInteractiveTarget(event.target)) return;
-    if (event.pointerType === 'touch') return;
-    if (event.pointerType === 'mouse' && event.cancelable) event.preventDefault();
-    drag.active = true;
-    drag.lastX = event.clientX;
-    drag.lastY = event.clientY;
-    drag.moved = 0;
-    document.body.classList.add('is-dragging');
-  });
-
-  window.addEventListener('pointermove', (event) => {
-    if (state.particleAtelier && vortexActive) {
-      screenToWorld(event.clientX, event.clientY, vortexWorld);
-      return;
-    }
-    if (!drag.active) return;
-    const dx = event.clientX - drag.lastX;
-    const dy = event.clientY - drag.lastY;
-    drag.rotY += dx * 0.004;
-    drag.rotX += dy * 0.003;
-    drag.rotX = Math.max(-0.6, Math.min(0.6, drag.rotX));
-    drag.moved += Math.abs(dx) + Math.abs(dy);
-    drag.lastX = event.clientX;
-    drag.lastY = event.clientY;
-  }, { passive: true });
+  function isAtelierControlTarget(target) {
+    return !!(target && target.closest &&
+      target.closest('a, button, summary, details, input, textarea, select, .pdf-modal, .pf-modal, .top-bar, .orbital-dial, .star-cores-layer, #particleExitBtn'));
+  }
 
   const endDrag = () => {
     if (vortexActive) {
@@ -2742,6 +2774,72 @@ function init3DScene() {
     document.body.classList.remove('is-dragging');
   };
 
+  window.addEventListener('pointerdown', (event) => {
+    if (state.particleAtelier) {
+      const isValidButton = event.pointerType === 'touch' || event.button === 0;
+      if (isValidButton && !isAtelierControlTarget(event.target)) {
+        vortexActive = true;
+        updateParallaxAndHover(event.clientX, event.clientY);
+        screenToWorld(event.clientX, event.clientY, vortexWorld);
+        if (event.pointerType === 'touch') {
+          emitStarCoreRipple(event.clientX, event.clientY);
+        }
+      }
+      return;
+    }
+    if (isInteractiveTarget(event.target)) return;
+    if (event.pointerType === 'touch') return;
+    drag.active = true;
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    drag.moved = 0;
+    document.body.classList.add('is-dragging');
+  }, { passive: true });
+
+  window.addEventListener('pointermove', (event) => {
+    const isTouch = event.pointerType === 'touch';
+    if (!isTouch || state.particleAtelier) {
+      updateParallaxAndHover(event.clientX, event.clientY);
+    }
+    if (state.particleAtelier) {
+      if (vortexActive) {
+        screenToWorld(event.clientX, event.clientY, vortexWorld);
+      }
+      spawnParticleTrail(event.clientX, event.clientY, isTouch);
+    }
+    if (!drag.active) return;
+    const dx = event.clientX - drag.lastX;
+    const dy = event.clientY - drag.lastY;
+    drag.rotY += dx * 0.004;
+    drag.rotX += dy * 0.003;
+    drag.rotX = Math.max(-0.6, Math.min(0.6, drag.rotX));
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+  }, { passive: true });
+
+  // 移动端触摸事件全部绑定于 window 且强制 passive: true，绝不阻断页面正常纵向滚动
+  window.addEventListener('touchstart', (event) => {
+    if (!state.particleAtelier || !event.touches.length) return;
+    if (isAtelierControlTarget(event.target)) return;
+    const t = event.touches[0];
+    vortexActive = true;
+    updateParallaxAndHover(t.clientX, t.clientY);
+    screenToWorld(t.clientX, t.clientY, vortexWorld);
+    emitStarCoreRipple(t.clientX, t.clientY);
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (event) => {
+    if (!state.particleAtelier || !event.touches.length) return;
+    const t = event.touches[0];
+    updateParallaxAndHover(t.clientX, t.clientY);
+    if (vortexActive) screenToWorld(t.clientX, t.clientY, vortexWorld);
+    spawnParticleTrail(t.clientX, t.clientY, true);
+  }, { passive: true });
+
+  window.addEventListener('touchend', endDrag, { passive: true });
+  window.addEventListener('touchcancel', endDrag, { passive: true });
+
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
 
@@ -2753,6 +2851,7 @@ function init3DScene() {
   updateScrollProgress();
 
   window.addEventListener('resize', () => {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -2952,7 +3051,7 @@ function initWorkspaceScene() {
   }
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 2, 0.1, 60);
@@ -3359,6 +3458,7 @@ function initWorkspaceScene() {
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -3636,7 +3736,7 @@ function initCubeScene() {
   }, { passive: false });
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 2, 0.1, 50);
@@ -3893,6 +3993,7 @@ function initCubeScene() {
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -4336,9 +4437,13 @@ function bindFocusLens() {
 function updateParticleTriggerUI() {
   const btn = document.getElementById('particleTrigger');
   const layer = document.getElementById('starCoresLayer');
+  const exitBtn = document.getElementById('particleExitBtn');
   const text = getText();
   const active = state.particleAtelier;
-  const tip = active ? text.particleTooltipOn : text.particleTooltipOff;
+  const mobile = isMobileOrTouch();
+  const tip = active
+    ? (mobile ? (text.particleTooltipOnMobile || text.particleTooltipOn) : text.particleTooltipOn)
+    : (mobile ? (text.particleTooltipOffMobile || text.particleTooltipOff) : text.particleTooltipOff);
   if (btn) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
@@ -4349,6 +4454,10 @@ function updateParticleTriggerUI() {
     layer.classList.toggle('active', active);
     layer.setAttribute('aria-hidden', String(!active));
   }
+  if (exitBtn) {
+    exitBtn.hidden = !active;
+  }
+  document.body.classList.toggle('particle-atelier-active', active);
 }
 
 function renderStarCores() {
@@ -4400,21 +4509,84 @@ function toggleParticleAtelier(forceState) {
     particleAtelierBridge.setActive(next);
   }
   const text = getText();
-  showToast(next ? text.toastParticleOn : text.toastParticleOff, next ? 4200 : 2200);
+  const onMsg = isMobileOrTouch() ? (text.toastParticleOnMobile || text.toastParticleOn) : text.toastParticleOn;
+  showToast(next ? onMsg : text.toastParticleOff, next ? 4200 : 2200);
+}
+
+function attachLongPress(targetEl, durationMs, onTrigger) {
+  if (!targetEl) return () => false;
+  let timer = 0;
+  let startX = 0;
+  let startY = 0;
+  let suppressClickUntil = 0;
+
+  const cancel = () => {
+    clearTimeout(timer);
+    timer = 0;
+    targetEl.classList.remove('is-long-pressing');
+  };
+
+  targetEl.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    startX = event.clientX;
+    startY = event.clientY;
+    clearTimeout(timer);
+    targetEl.classList.add('is-long-pressing');
+    timer = setTimeout(() => {
+      timer = 0;
+      targetEl.classList.remove('is-long-pressing');
+      suppressClickUntil = Date.now() + 650;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(18); } catch (e) { /* 忽略不支持震动 */ }
+      }
+      onTrigger();
+    }, durationMs || 600);
+  });
+
+  targetEl.addEventListener('pointermove', (event) => {
+    if (!timer) return;
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 10) {
+      cancel();
+    }
+  }, { passive: true });
+
+  targetEl.addEventListener('pointerup', cancel);
+  targetEl.addEventListener('pointercancel', cancel);
+  targetEl.addEventListener('pointerleave', cancel);
+  targetEl.addEventListener('contextmenu', (event) => {
+    if (isMobileOrTouch()) event.preventDefault();
+  });
+
+  return () => Date.now() < suppressClickUntil;
 }
 
 function bindParticleAtelier() {
   const triggerBtn = document.getElementById('particleTrigger');
   if (triggerBtn) {
-    triggerBtn.addEventListener('click', () => toggleParticleAtelier());
+    const shouldSuppressTriggerClick = attachLongPress(triggerBtn, 600, () => toggleParticleAtelier());
+    triggerBtn.addEventListener('click', () => {
+      if (shouldSuppressTriggerClick()) return;
+      toggleParticleAtelier();
+    });
   }
 
-  // 隐秘触发 A1：连击 3 次品牌图标 DA
+  const exitBtn = document.getElementById('particleExitBtn');
+  if (exitBtn) {
+    exitBtn.addEventListener('click', () => toggleParticleAtelier(false));
+  }
+
+  // 隐秘触发 A1：连击 3 次品牌图标 DA 或长按 DA 600ms
   const brandMark = document.getElementById('brandMark');
   if (brandMark) {
     let clicks = 0;
     let clickTimer = 0;
+    const shouldSuppressBrandClick = attachLongPress(brandMark, 600, () => {
+      clicks = 0;
+      clearTimeout(clickTimer);
+      toggleParticleAtelier();
+    });
     brandMark.addEventListener('click', () => {
+      if (shouldSuppressBrandClick()) return;
       clicks += 1;
       clearTimeout(clickTimer);
       if (clicks >= 3) {
@@ -4428,7 +4600,7 @@ function bindParticleAtelier() {
 
   // 隐秘触发 A2：双击空白背景区域
   document.addEventListener('dblclick', (event) => {
-    if (event.target.closest && event.target.closest('a, button, summary, details, input, textarea, select, .card, .top-bar, .pdf-modal, .pf-modal, .orbital-dial, .focus-lens-bar, .star-cores-layer, canvas#wsCanvas, canvas#cubeCanvas')) {
+    if (event.target.closest && event.target.closest('a, button, summary, details, input, textarea, select, .card, .top-bar, .pdf-modal, .pf-modal, .orbital-dial, .focus-lens-bar, .star-cores-layer, #particleExitBtn, canvas#wsCanvas, canvas#cubeCanvas')) {
       return;
     }
     toggleParticleAtelier();
@@ -4445,6 +4617,12 @@ function bindParticleAtelier() {
     }
     toggleParticleAtelier(false);
   });
+
+  let hintResizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(hintResizeTimer);
+    hintResizeTimer = setTimeout(refreshAdaptiveHints, 120);
+  }, { passive: true });
 }
 
 function parseUrlParams() {
@@ -4507,6 +4685,9 @@ window.__atelier = {
     theme: state.theme,
     focusLens: state.focusLens,
     particleAtelier: state.particleAtelier,
+    particleConfig: (particleAtelierBridge && typeof particleAtelierBridge.getConfig === 'function')
+      ? particleAtelierBridge.getConfig()
+      : null,
     activeCubeFace: state.activeCubeFace,
     orbitalProgress: Number(lastOrbitalProgress.toFixed(4)),
     orbitalNodeCount: orbitalNodeEls.length,

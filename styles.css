@@ -108,6 +108,7 @@ html,
 body {
   scrollbar-width: none;
   -ms-overflow-style: none;
+  touch-action: pan-y;
 }
 
 html::-webkit-scrollbar,
@@ -130,18 +131,16 @@ body {
   transition: background 0.45s ease, color 0.35s ease;
 }
 
-/* Three.js 画布：固定全屏背景层 */
+/* Three.js 画布：固定全屏背景层（非阻塞，点击与滑动直接穿透给页面） */
 #bg3d {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 0;
-  cursor: grab;
+  pointer-events: none;
   touch-action: pan-y;
 }
-
-#bg3d:active { cursor: grabbing; }
 
 body.is-dragging,
 body.is-dragging * {
@@ -173,7 +172,7 @@ html[data-theme="dark"] .scene-light {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 20;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -209,11 +208,22 @@ html[data-theme="dark"] .scene-light {
   flex-shrink: 0;
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .brand-mark:hover {
   border-color: var(--accent);
+}
+
+.brand-mark.is-long-pressing,
+.particle-trigger.is-long-pressing {
+  transform: scale(0.92);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .brand-text {
@@ -763,6 +773,7 @@ body.is-pf-open { overflow: hidden; }
 .content {
   position: relative;
   z-index: 5;
+  touch-action: pan-y;
 }
 
 .hero {
@@ -1898,7 +1909,6 @@ body.ws-immersive #workspace { will-change: auto; }
 
 @media (hover: none) and (pointer: coarse) {
   .custom-cursor { display: none !important; }
-  #bg3d { pointer-events: none; }
 }
 
 /* ============ 响应式 ============ */
@@ -2408,6 +2418,7 @@ html[data-theme="dark"] .orbital-arc {
 .particle-trigger {
   position: relative;
   z-index: 3;
+  pointer-events: auto;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -2417,8 +2428,20 @@ html[data-theme="dark"] .orbital-arc {
   display: grid;
   place-items: center;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   animation: starBreath 3.4s ease-in-out infinite;
   transition: border-color 0.24s ease, background 0.24s ease, color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+@media (pointer: coarse) {
+  .particle-trigger {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 @keyframes starBreath {
@@ -2471,6 +2494,49 @@ html[data-theme="dark"] .orbital-arc {
   transform: translateX(-50%) translateY(0);
 }
 
+.particle-exit-btn {
+  position: fixed;
+  top: 84px;
+  right: 24px;
+  z-index: 50;
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--accent-border);
+  background: var(--card-hover);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: var(--shadow-hover);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.particle-exit-btn:hover,
+.particle-exit-btn:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
+}
+
+.particle-exit-x {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--accent);
+}
+
 .star-cores-layer {
   position: fixed;
   inset: 0;
@@ -2484,6 +2550,10 @@ html[data-theme="dark"] .orbital-arc {
   opacity: 1;
 }
 
+body.is-pdf-open .particle-exit-btn,
+body.is-pf-open .particle-exit-btn,
+body.ws-immersive .particle-exit-btn,
+body.cube-immersive .particle-exit-btn,
 body.is-pdf-open .star-cores-layer,
 body.is-pf-open .star-cores-layer,
 body.ws-immersive .star-cores-layer,
@@ -2580,7 +2650,7 @@ html[data-theme="dark"] .star-core-orb {
     top: auto;
     left: 50%;
     right: auto;
-    bottom: 76px;
+    bottom: 86px;
     width: min(360px, calc(100vw - 24px));
     transform: translateX(-50%);
     display: flex;
@@ -2597,23 +2667,38 @@ html[data-theme="dark"] .star-core-orb {
 
 @media (max-width: 767px) {
   .orbital-dial {
-    right: 14px;
-    bottom: 14px;
+    right: 16px;
+    bottom: 16px;
     gap: 8px;
   }
 
   .orbital-ring-wrap {
-    width: 48px;
-    height: 48px;
+    width: 60px;
+    height: 60px;
   }
 
   .particle-trigger {
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .particle-trigger-icon {
-    font-size: 0.82rem;
+    font-size: 1.05rem;
+  }
+
+  .particle-exit-btn {
+    top: auto;
+    bottom: 20px;
+    left: 16px;
+    right: auto;
+    transform: none;
+  }
+
+  body.particle-atelier-active .orbital-readout {
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
 
   .particle-trigger::before {
